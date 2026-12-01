@@ -6,7 +6,8 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Title** | **string** | Button title displayed in the Live Activity UI. | 
 **Type** | [**LiveActivityActionType**](LiveActivityActionType.md) |  | 
-**Url** | **string** | Action URL. For open_url, use an HTTP or HTTPS URL or a shortcuts://run-shortcut?name&#x3D;... URL that runs a specific iPhone Shortcut. For webhook, use an HTTPS URL called by the ActivitySmith backend. | 
+**Url** | **string** | Action URL. For open_url, use an HTTP or HTTPS URL, a shortcuts://run-shortcut?name&#x3D;... URL that runs a specific iPhone Shortcut, or an installed app&#39;s custom URL scheme, such as spotify:// or spotify:track:123. Custom app schemes need the target app installed and have no web fallback. Unsafe schemes and ActivitySmith&#39;s own scheme are blocked. For webhook, use an HTTPS URL called by the ActivitySmith backend. | 
+**DismissAfterAction** | Pointer to **bool** | Ends the Live Activity after the button opens its URL. Used only when type&#x3D;open_url. Defaults to false. | [optional] 
 **Method** | Pointer to [**LiveActivityWebhookMethod**](LiveActivityWebhookMethod.md) | Webhook HTTP method. Used only when type&#x3D;webhook. | [optional] [default to LIVEACTIVITYWEBHOOKMETHOD_POST]
 **Body** | Pointer to **map[string]interface{}** | Optional webhook payload body. Used only when type&#x3D;webhook. | [optional] 
 
@@ -88,6 +89,31 @@ and a boolean to check if the value has been set.
 
 SetUrl sets Url field to given value.
 
+
+### GetDismissAfterAction
+
+`func (o *LiveActivityAction) GetDismissAfterAction() bool`
+
+GetDismissAfterAction returns the DismissAfterAction field if non-nil, zero value otherwise.
+
+### GetDismissAfterActionOk
+
+`func (o *LiveActivityAction) GetDismissAfterActionOk() (*bool, bool)`
+
+GetDismissAfterActionOk returns a tuple with the DismissAfterAction field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetDismissAfterAction
+
+`func (o *LiveActivityAction) SetDismissAfterAction(v bool)`
+
+SetDismissAfterAction sets DismissAfterAction field to given value.
+
+### HasDismissAfterAction
+
+`func (o *LiveActivityAction) HasDismissAfterAction() bool`
+
+HasDismissAfterAction returns a boolean if a field has been set.
 
 ### GetMethod
 

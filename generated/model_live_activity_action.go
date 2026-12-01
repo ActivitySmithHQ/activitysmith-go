@@ -23,8 +23,10 @@ type LiveActivityAction struct {
 	// Button title displayed in the Live Activity UI.
 	Title string `json:"title"`
 	Type LiveActivityActionType `json:"type"`
-	// Action URL. For open_url, use an HTTP or HTTPS URL or a shortcuts://run-shortcut?name=... URL that runs a specific iPhone Shortcut. For webhook, use an HTTPS URL called by the ActivitySmith backend.
+	// Action URL. For open_url, use an HTTP or HTTPS URL, a shortcuts://run-shortcut?name=... URL that runs a specific iPhone Shortcut, or an installed app's custom URL scheme, such as spotify:// or spotify:track:123. Custom app schemes need the target app installed and have no web fallback. Unsafe schemes and ActivitySmith's own scheme are blocked. For webhook, use an HTTPS URL called by the ActivitySmith backend.
 	Url string `json:"url"`
+	// Ends the Live Activity after the button opens its URL. Used only when type=open_url. Defaults to false.
+	DismissAfterAction *bool `json:"dismiss_after_action,omitempty"`
 	// Webhook HTTP method. Used only when type=webhook.
 	Method *LiveActivityWebhookMethod `json:"method,omitempty"`
 	// Optional webhook payload body. Used only when type=webhook.
@@ -130,6 +132,38 @@ func (o *LiveActivityAction) SetUrl(v string) {
 	o.Url = v
 }
 
+// GetDismissAfterAction returns the DismissAfterAction field value if set, zero value otherwise.
+func (o *LiveActivityAction) GetDismissAfterAction() bool {
+	if o == nil || IsNil(o.DismissAfterAction) {
+		var ret bool
+		return ret
+	}
+	return *o.DismissAfterAction
+}
+
+// GetDismissAfterActionOk returns a tuple with the DismissAfterAction field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *LiveActivityAction) GetDismissAfterActionOk() (*bool, bool) {
+	if o == nil || IsNil(o.DismissAfterAction) {
+		return nil, false
+	}
+	return o.DismissAfterAction, true
+}
+
+// HasDismissAfterAction returns a boolean if a field has been set.
+func (o *LiveActivityAction) HasDismissAfterAction() bool {
+	if o != nil && !IsNil(o.DismissAfterAction) {
+		return true
+	}
+
+	return false
+}
+
+// SetDismissAfterAction gets a reference to the given bool and assigns it to the DismissAfterAction field.
+func (o *LiveActivityAction) SetDismissAfterAction(v bool) {
+	o.DismissAfterAction = &v
+}
+
 // GetMethod returns the Method field value if set, zero value otherwise.
 func (o *LiveActivityAction) GetMethod() LiveActivityWebhookMethod {
 	if o == nil || IsNil(o.Method) {
@@ -207,6 +241,9 @@ func (o LiveActivityAction) ToMap() (map[string]interface{}, error) {
 	toSerialize["title"] = o.Title
 	toSerialize["type"] = o.Type
 	toSerialize["url"] = o.Url
+	if !IsNil(o.DismissAfterAction) {
+		toSerialize["dismiss_after_action"] = o.DismissAfterAction
+	}
 	if !IsNil(o.Method) {
 		toSerialize["method"] = o.Method
 	}
@@ -261,6 +298,7 @@ func (o *LiveActivityAction) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "title")
 		delete(additionalProperties, "type")
 		delete(additionalProperties, "url")
+		delete(additionalProperties, "dismiss_after_action")
 		delete(additionalProperties, "method")
 		delete(additionalProperties, "body")
 		o.AdditionalProperties = additionalProperties
