@@ -1199,7 +1199,7 @@ func TestAlertInputsSerializeMessageIconAndBadge(t *testing.T) {
 	}
 
 	if _, err := client.LiveActivities.Stream("prod-web-1", streamInput); err != nil {
-		t.Fatalf("Stream returned error: %v", err)
+		t.Fatalf("Start returned error: %v", err)
 	}
 
 	if len(*requests) != 1 {
@@ -1338,5 +1338,45 @@ func overrideHostForTests(client *Client, host string) {
 	cfg.Servers = serverConfig
 	for key := range cfg.OperationServers {
 		cfg.OperationServers[key] = serverConfig
+	}
+}
+
+func TestLiveActivityActionSendsAppURLAndDismissAfterAction(t *testing.T) {
+	server, requests := newAPITestServer(t)
+	defer server.Close()
+
+	client, err := New("test-api-key")
+	if err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
+	overrideHostForTests(client, server.URL)
+
+	if _, err := client.LiveActivities.Start(LiveActivityStartInput{
+		Title: "Review Ready",
+		Type:  "alert",
+		Action: &LiveActivityActionInput{
+			Title:              "Open Claude",
+			Type:               "open_url",
+			URL:                "claude://code",
+			DismissAfterAction: true,
+		},
+		SecondaryAction: &LiveActivityActionInput{
+			Title: "Open Spotify",
+			Type:  "open_url",
+			URL:   "spotify://",
+		},
+	}); err != nil {
+		t.Fatalf("Start returned error: %v", err)
+	}
+
+	if len(*requests) != 1 {
+		t.Fatalf("expected 1 request, got %d", len(*requests))
+	}
+	body := (*requests)[0].Body
+	if !strings.Contains(body, `"url":"claude://code"`) || !strings.Contains(body, `"dismiss_after_action":true`) {
+		t.Fatalf("request body missing app URL or dismiss_after_action: %s", body)
+	}
+	if strings.Count(body, "dismiss_after_action") != 1 {
+		t.Fatalf("expected dismiss_after_action only on the primary action: %s", body)
 	}
 }

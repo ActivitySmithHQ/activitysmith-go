@@ -297,6 +297,8 @@ type LiveActivityActionInput struct {
 	URL    string
 	Method string
 	Body   map[string]interface{}
+	// DismissAfterAction ends the Live Activity after an open_url button is tapped.
+	DismissAfterAction bool
 }
 
 func (in LiveActivityActionInput) toGenerated() generated.LiveActivityAction {
@@ -310,6 +312,9 @@ func (in LiveActivityActionInput) toGenerated() generated.LiveActivityAction {
 	}
 	if in.Body != nil {
 		action.SetBody(maps.Clone(in.Body))
+	}
+	if in.DismissAfterAction {
+		action.SetDismissAfterAction(true)
 	}
 	return action
 }
