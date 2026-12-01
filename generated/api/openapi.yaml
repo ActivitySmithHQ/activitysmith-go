@@ -5084,6 +5084,7 @@ components:
         \ progress, segmented_progress, and value Live Activities."
       example:
         method: POST
+        dismiss_after_action: true
         title: title
         type: open_url
         body: "{}"
@@ -5094,10 +5095,16 @@ components:
         type:
           $ref: '#/components/schemas/LiveActivityActionType'
         url:
-          description: "Action URL. For open_url, use an HTTP or HTTPS URL or a shortcuts://run-shortcut?name=...\
-            \ URL that runs a specific iPhone Shortcut. For webhook, use an HTTPS\
+          description: "Action URL. For open_url, use an HTTP or HTTPS URL, a shortcuts://run-shortcut?name=...\
+            \ URL that runs a specific iPhone Shortcut, or an installed app's custom\
+            \ URL scheme, such as spotify:// or spotify:track:123. Custom app schemes\
+            \ need the target app installed and have no web fallback. Unsafe schemes\
+            \ and ActivitySmith's own scheme are blocked. For webhook, use an HTTPS\
             \ URL called by the ActivitySmith backend."
           format: uri
+        dismiss_after_action:
+          description: Ends the Live Activity after the button opens its URL. Used
+            only when type=open_url. Defaults to false.
         method:
           $ref: '#/components/schemas/LiveActivityWebhookMethod'
         body:
@@ -5678,6 +5685,7 @@ components:
           current_step: 0
         secondary_action:
           method: POST
+          dismiss_after_action: true
           title: title
           type: open_url
           body: "{}"
@@ -5688,6 +5696,7 @@ components:
         sound: sound
         action:
           method: POST
+          dismiss_after_action: true
           title: title
           type: open_url
           body: "{}"
@@ -5860,6 +5869,7 @@ components:
           current_step: 0
         secondary_action:
           method: POST
+          dismiss_after_action: true
           title: title
           type: open_url
           body: "{}"
@@ -5873,6 +5883,7 @@ components:
         sound: sound
         action:
           method: POST
+          dismiss_after_action: true
           title: title
           type: open_url
           body: "{}"
@@ -6080,6 +6091,7 @@ components:
           current_step: 0
         secondary_action:
           method: POST
+          dismiss_after_action: true
           title: title
           type: open_url
           body: "{}"
@@ -6090,6 +6102,7 @@ components:
         sound: sound
         action:
           method: POST
+          dismiss_after_action: true
           title: title
           type: open_url
           body: "{}"
@@ -6571,6 +6584,7 @@ components:
           current_step: 0
         secondary_action:
           method: POST
+          dismiss_after_action: true
           title: title
           type: open_url
           body: "{}"
@@ -6579,6 +6593,7 @@ components:
         activity_id: activity_id
         action:
           method: POST
+          dismiss_after_action: true
           title: title
           type: open_url
           body: "{}"
@@ -6751,6 +6766,7 @@ components:
           current_step: 0
         secondary_action:
           method: POST
+          dismiss_after_action: true
           title: title
           type: open_url
           body: "{}"
@@ -6759,6 +6775,7 @@ components:
         activity_id: activity_id
         action:
           method: POST
+          dismiss_after_action: true
           title: title
           type: open_url
           body: "{}"
