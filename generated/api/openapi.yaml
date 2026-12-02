@@ -522,6 +522,51 @@ paths:
               schema:
                 type: string
               style: simple
+        "413":
+          content:
+            application/json:
+              examples:
+                push_notification_too_large:
+                  value:
+                    error: Push Notification too large
+                    code: push_notification_too_large
+                    message: "This Push Notification is larger than the 4 KB Apple\
+                      \ allows, even with a shortened message. Shorten the title,\
+                      \ subtitle, payload, URLs, or actions. Use metadata for details\
+                      \ that only need to appear in the app."
+                request_too_large:
+                  value:
+                    error: Request too large
+                    code: request_too_large
+                    message: Request body is larger than the 100 KB limit. Nothing
+                      was sent.
+              schema:
+                $ref: '#/components/schemas/BadRequestError'
+          description: "Push Notification larger than the 4 KB Apple allows, even\
+            \ with a shortened message, or a request body over 100 KB"
+          headers:
+            RateLimit:
+              description: Current request quotas using IETF draft-8 structured fields.
+                Each named policy includes r (remaining requests) and t (seconds until
+                reset). Multiple policies may apply.
+              example: "\"public-api-ip:notifications\"; r=599; t=60, \"account:notifications\"\
+                ; r=59; t=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
+            RateLimit-Policy:
+              description: "Each named policy includes q (request quota) and w (window\
+                \ in seconds). Each feature has an independent IP limit of 600 requests\
+                \ per 60 seconds. Independent account limits per 60 seconds are: Push\
+                \ Notifications 60, badges 60, Live Activities 300, and metric updates\
+                \ 300."
+              example: "\"public-api-ip:notifications\"; q=600; w=60, \"account:notifications\"\
+                ; q=60; w=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
         "422":
           content:
             application/json:
@@ -890,6 +935,51 @@ paths:
                 $ref: '#/components/schemas/NotFoundError'
           description: "Push notification cannot be replaced (sent before replacement\
             \ support, or dismissed)"
+          headers:
+            RateLimit:
+              description: Current request quotas using IETF draft-8 structured fields.
+                Each named policy includes r (remaining requests) and t (seconds until
+                reset). Multiple policies may apply.
+              example: "\"public-api-ip:notifications\"; r=599; t=60, \"account:notifications\"\
+                ; r=59; t=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
+            RateLimit-Policy:
+              description: "Each named policy includes q (request quota) and w (window\
+                \ in seconds). Each feature has an independent IP limit of 600 requests\
+                \ per 60 seconds. Independent account limits per 60 seconds are: Push\
+                \ Notifications 60, badges 60, Live Activities 300, and metric updates\
+                \ 300."
+              example: "\"public-api-ip:notifications\"; q=600; w=60, \"account:notifications\"\
+                ; q=60; w=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
+        "413":
+          content:
+            application/json:
+              examples:
+                push_notification_too_large:
+                  value:
+                    error: Push Notification too large
+                    code: push_notification_too_large
+                    message: "This Push Notification is larger than the 4 KB Apple\
+                      \ allows, even with a shortened message. Shorten the title,\
+                      \ subtitle, payload, URLs, or actions. Use metadata for details\
+                      \ that only need to appear in the app."
+                request_too_large:
+                  value:
+                    error: Request too large
+                    code: request_too_large
+                    message: Request body is larger than the 100 KB limit. Nothing
+                      was sent.
+              schema:
+                $ref: '#/components/schemas/BadRequestError'
+          description: "Push Notification larger than the 4 KB Apple allows, even\
+            \ with a shortened message, or a request body over 100 KB"
           headers:
             RateLimit:
               description: Current request quotas using IETF draft-8 structured fields.
@@ -5328,7 +5418,9 @@ components:
         title:
           type: string
         message:
-          type: string
+          description: "Optional message body. Apple limits a notification to 4 KB,\
+            \ so a longer message is shortened on the device. Notification history\
+            \ keeps up to 16 KB."
         subtitle:
           type: string
         icon:
@@ -5363,6 +5455,9 @@ components:
           maxItems: 4
         payload:
           additionalProperties: false
+          description: Optional custom JSON delivered with the notification. It counts
+            toward Apple's 4 KB limit. Use `metadata` for details that only need to
+            appear in the app.
         badge: {}
         sound:
           description: "Optional sound for this Push Notification. Omit it to play\
@@ -5512,7 +5607,9 @@ components:
         title:
           type: string
         message:
-          type: string
+          description: "Optional message body. Apple limits a notification to 4 KB,\
+            \ so a longer message is shortened on the device. Notification history\
+            \ keeps up to 16 KB."
         subtitle:
           type: string
         icon:
@@ -5545,6 +5642,9 @@ components:
           maxItems: 4
         payload:
           additionalProperties: false
+          description: Optional custom JSON delivered with the notification. It counts
+            toward Apple's 4 KB limit. Use `metadata` for details that only need to
+            appear in the app.
         badge: {}
         tags:
           description: Optional tags to organize and filter notification history.
