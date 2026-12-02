@@ -6,13 +6,13 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Metadata** | Pointer to [**map[string]MetadataValue**](MetadataValue.md) | Additional information shown in notification and Live Activity details in ActivitySmith. Not displayed in the Push Notification or Live Activity on the device. Values must be strings, finite numbers, or booleans. At most 50 entries and 16 KB of serialized UTF-8 JSON. Omit on updates to preserve existing Metadata; send {} to clear it. | [optional] 
 **Title** | **string** |  | 
-**Message** | Pointer to **string** |  | [optional] 
+**Message** | Pointer to **string** | Optional message body. Apple limits a notification to 4 KB, so a longer message is shortened on the device. Notification history keeps the full text. | [optional] 
 **Subtitle** | Pointer to **string** |  | [optional] 
 **Icon** | Pointer to **string** | Optional HTTPS image URL without credentials for a custom notification icon. If the image cannot be loaded, the app icon is used. iOS may omit subtitle when displaying a custom icon. | [optional] 
 **Media** | Pointer to **string** | Optional HTTPS URL for an image, audio file, or video that users can preview or play when they expand the notification. If &#x60;redirection&#x60; is omitted, tapping the notification opens this URL. Cannot be combined with &#x60;actions&#x60;. | [optional] 
 **Redirection** | Pointer to **string** | Optional HTTP, HTTPS, Shortcuts, or installed app URL opened when the user taps the notification body. Custom schemes such as spotify:// and spotify:track:123 require an installed handler; no web fallback is provided. Internal and executable schemes are blocked. Overrides the default tap target from media. | [optional] 
 **Actions** | Pointer to [**[]PushNotificationAction**](PushNotificationAction.md) | Optional interactive actions shown when users expand the notification. Cannot be combined with &#x60;media&#x60;. | [optional] 
-**Payload** | Pointer to **map[string]interface{}** |  | [optional] 
+**Payload** | Pointer to **map[string]interface{}** | Optional custom JSON delivered with the notification. It counts toward Apple&#39;s 4 KB limit. Use &#x60;metadata&#x60; for details that only need to appear in the app. | [optional] 
 **Badge** | Pointer to **int32** |  | [optional] 
 **Tags** | Pointer to **[]string** | Optional tags to organize and filter notification history. | [optional] 
 
