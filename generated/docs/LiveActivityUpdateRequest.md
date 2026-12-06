@@ -11,6 +11,7 @@ Name | Type | Description | Notes
 **Action** | Pointer to [**LiveActivityAction**](LiveActivityAction.md) |  | [optional] 
 **SecondaryAction** | Pointer to [**LiveActivityAction**](LiveActivityAction.md) | Optional secondary action button. Supported for alert, progress, segmented_progress, and value Live Activities. Uses the same open_url and webhook shapes as action, including app URL schemes and dismiss_after_action. | [optional] 
 **Sound** | Pointer to **string** | Optional sound for this update. Updates are silent unless you set one. iOS plays the sound only while the screen is on. Sounds bundled with the ActivitySmith app: &#x60;arrive&#x60;, &#x60;bell&#x60;, &#x60;bells&#x60;, &#x60;bitflip&#x60;, &#x60;bloom&#x60;, &#x60;callout&#x60;, &#x60;chime&#x60;, &#x60;coin&#x60;, &#x60;corrupt&#x60;, &#x60;crest&#x60;, &#x60;cue&#x60;, &#x60;ding&#x60;, &#x60;drop&#x60;, &#x60;ember&#x60;, &#x60;emblem&#x60;, &#x60;flourish&#x60;, &#x60;glimmer&#x60;, &#x60;glint&#x60;, &#x60;glitch&#x60;, &#x60;lantern&#x60;, &#x60;nightfall&#x60;, &#x60;nudge&#x60;, &#x60;pixel&#x60;, &#x60;pop&#x60;, &#x60;signal&#x60;, &#x60;streak&#x60;, &#x60;tally&#x60;, &#x60;wand&#x60;, &#x60;whoosh&#x60;, &#x60;zip&#x60;. Use &#x60;default&#x60; for the sound picked on the device, or &#x60;none&#x60; for no sound. | [optional] 
+**RelevanceScore** | Pointer to **float32** | Optional new order for this Live Activity, from 0 to 100. Higher scores show first in the Dynamic Island and on the Lock Screen. Omit it to keep the current score. | [optional] 
 
 ## Methods
 
@@ -195,6 +196,31 @@ SetSound sets Sound field to given value.
 `func (o *LiveActivityUpdateRequest) HasSound() bool`
 
 HasSound returns a boolean if a field has been set.
+
+### GetRelevanceScore
+
+`func (o *LiveActivityUpdateRequest) GetRelevanceScore() float32`
+
+GetRelevanceScore returns the RelevanceScore field if non-nil, zero value otherwise.
+
+### GetRelevanceScoreOk
+
+`func (o *LiveActivityUpdateRequest) GetRelevanceScoreOk() (*float32, bool)`
+
+GetRelevanceScoreOk returns a tuple with the RelevanceScore field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetRelevanceScore
+
+`func (o *LiveActivityUpdateRequest) SetRelevanceScore(v float32)`
+
+SetRelevanceScore sets RelevanceScore field to given value.
+
+### HasRelevanceScore
+
+`func (o *LiveActivityUpdateRequest) HasRelevanceScore() bool`
+
+HasRelevanceScore returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

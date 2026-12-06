@@ -35,6 +35,8 @@ type LiveActivityStreamRequest struct {
 	Tags []string `json:"tags,omitempty"`
 	// Optional sound for this call. A call that starts a Live Activity plays the Live Activities sound picked on the device unless you set one. Updates are silent unless you set one. iOS plays an update sound only while the screen is on. Sounds bundled with the ActivitySmith app: `arrive`, `bell`, `bells`, `bitflip`, `bloom`, `callout`, `chime`, `coin`, `corrupt`, `crest`, `cue`, `ding`, `drop`, `ember`, `emblem`, `flourish`, `glimmer`, `glint`, `glitch`, `lantern`, `nightfall`, `nudge`, `pixel`, `pop`, `signal`, `streak`, `tally`, `wand`, `whoosh`, `zip`. Use `default` for the sound picked on the device, or `none` for no sound.
 	Sound *string `json:"sound,omitempty"`
+	// Optional order when several Live Activities run at once, from 0 to 100. iOS shows the Live Activity with the highest score in the Dynamic Island and first on the Lock Screen. It changes only the order, never delivery. Omit it to keep the stream's current score; a stream without one uses the iOS default order. The score carries over when the stream starts a new Live Activity.
+	RelevanceScore *float32 `json:"relevance_score,omitempty"`
 }
 
 type _LiveActivityStreamRequest LiveActivityStreamRequest
@@ -337,6 +339,38 @@ func (o *LiveActivityStreamRequest) SetSound(v string) {
 	o.Sound = &v
 }
 
+// GetRelevanceScore returns the RelevanceScore field value if set, zero value otherwise.
+func (o *LiveActivityStreamRequest) GetRelevanceScore() float32 {
+	if o == nil || IsNil(o.RelevanceScore) {
+		var ret float32
+		return ret
+	}
+	return *o.RelevanceScore
+}
+
+// GetRelevanceScoreOk returns a tuple with the RelevanceScore field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *LiveActivityStreamRequest) GetRelevanceScoreOk() (*float32, bool) {
+	if o == nil || IsNil(o.RelevanceScore) {
+		return nil, false
+	}
+	return o.RelevanceScore, true
+}
+
+// HasRelevanceScore returns a boolean if a field has been set.
+func (o *LiveActivityStreamRequest) HasRelevanceScore() bool {
+	if o != nil && !IsNil(o.RelevanceScore) {
+		return true
+	}
+
+	return false
+}
+
+// SetRelevanceScore gets a reference to the given float32 and assigns it to the RelevanceScore field.
+func (o *LiveActivityStreamRequest) SetRelevanceScore(v float32) {
+	o.RelevanceScore = &v
+}
+
 func (o LiveActivityStreamRequest) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -371,6 +405,9 @@ func (o LiveActivityStreamRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Sound) {
 		toSerialize["sound"] = o.Sound
+	}
+	if !IsNil(o.RelevanceScore) {
+		toSerialize["relevance_score"] = o.RelevanceScore
 	}
 	return toSerialize, nil
 }

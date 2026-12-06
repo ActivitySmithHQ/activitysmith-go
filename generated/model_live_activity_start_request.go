@@ -33,6 +33,8 @@ type LiveActivityStartRequest struct {
 	Tags []string `json:"tags,omitempty"`
 	// Optional sound for the start. Omit it to play the Live Activities sound picked on the device. Sounds bundled with the ActivitySmith app: `arrive`, `bell`, `bells`, `bitflip`, `bloom`, `callout`, `chime`, `coin`, `corrupt`, `crest`, `cue`, `ding`, `drop`, `ember`, `emblem`, `flourish`, `glimmer`, `glint`, `glitch`, `lantern`, `nightfall`, `nudge`, `pixel`, `pop`, `signal`, `streak`, `tally`, `wand`, `whoosh`, `zip`. Use `default` for the sound picked on the device, or `none` for no sound.
 	Sound *string `json:"sound,omitempty"`
+	// Optional order when several Live Activities run at once, from 0 to 100. iOS shows the Live Activity with the highest score in the Dynamic Island and first on the Lock Screen. It changes only the order, never delivery. Omit it to use the iOS default order. Later updates keep this score unless they send a new one.
+	RelevanceScore *float32 `json:"relevance_score,omitempty"`
 }
 
 type _LiveActivityStartRequest LiveActivityStartRequest
@@ -303,6 +305,38 @@ func (o *LiveActivityStartRequest) SetSound(v string) {
 	o.Sound = &v
 }
 
+// GetRelevanceScore returns the RelevanceScore field value if set, zero value otherwise.
+func (o *LiveActivityStartRequest) GetRelevanceScore() float32 {
+	if o == nil || IsNil(o.RelevanceScore) {
+		var ret float32
+		return ret
+	}
+	return *o.RelevanceScore
+}
+
+// GetRelevanceScoreOk returns a tuple with the RelevanceScore field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *LiveActivityStartRequest) GetRelevanceScoreOk() (*float32, bool) {
+	if o == nil || IsNil(o.RelevanceScore) {
+		return nil, false
+	}
+	return o.RelevanceScore, true
+}
+
+// HasRelevanceScore returns a boolean if a field has been set.
+func (o *LiveActivityStartRequest) HasRelevanceScore() bool {
+	if o != nil && !IsNil(o.RelevanceScore) {
+		return true
+	}
+
+	return false
+}
+
+// SetRelevanceScore gets a reference to the given float32 and assigns it to the RelevanceScore field.
+func (o *LiveActivityStartRequest) SetRelevanceScore(v float32) {
+	o.RelevanceScore = &v
+}
+
 func (o LiveActivityStartRequest) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -334,6 +368,9 @@ func (o LiveActivityStartRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Sound) {
 		toSerialize["sound"] = o.Sound
+	}
+	if !IsNil(o.RelevanceScore) {
+		toSerialize["relevance_score"] = o.RelevanceScore
 	}
 	return toSerialize, nil
 }
