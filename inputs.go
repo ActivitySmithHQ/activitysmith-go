@@ -693,6 +693,9 @@ type LiveActivityStartInput struct {
 	Tags            []string
 	// Sound is a bundled sound id, "default", or "none". Empty plays the device's Live Activities sound.
 	Sound string
+	// RelevanceScore sets the order of Live Activities, from 0 to 100. The highest score shows
+	// first in the Dynamic Island and on the Lock Screen. Nil omits it; a pointer to 0 sends 0.
+	RelevanceScore *float32
 
 	numberOfStepsSet   bool
 	currentStepSet     bool
@@ -768,6 +771,9 @@ func (in LiveActivityStartInput) toGenerated() generated.LiveActivityStartReques
 	}
 	if in.Sound != "" {
 		req.SetSound(in.Sound)
+	}
+	if in.RelevanceScore != nil {
+		req.SetRelevanceScore(*in.RelevanceScore)
 	}
 	return req
 }
@@ -877,6 +883,9 @@ type LiveActivityUpdateInput struct {
 	// Sound is a bundled sound id, "default", or "none". Empty keeps it silent.
 	// iOS plays the sound only while the screen is on.
 	Sound string
+	// RelevanceScore sets the order of Live Activities, from 0 to 100. The highest score shows
+	// first in the Dynamic Island and on the Lock Screen. Nil omits it; a pointer to 0 sends 0.
+	RelevanceScore *float32
 }
 
 func (in LiveActivityUpdateInput) toGenerated() generated.LiveActivityUpdateRequest {
@@ -945,6 +954,9 @@ func (in LiveActivityUpdateInput) toGenerated() generated.LiveActivityUpdateRequ
 	}
 	if in.Sound != "" {
 		req.SetSound(in.Sound)
+	}
+	if in.RelevanceScore != nil {
+		req.SetRelevanceScore(*in.RelevanceScore)
 	}
 	return req
 }
@@ -1222,6 +1234,9 @@ type LiveActivityStreamInput struct {
 	// Live Activities sound when the stream starts a Live Activity and keeps updates silent.
 	// iOS plays an update sound only while the screen is on.
 	Sound string
+	// RelevanceScore sets the order of Live Activities, from 0 to 100. The highest score shows
+	// first in the Dynamic Island and on the Lock Screen. Nil omits it; a pointer to 0 sends 0.
+	RelevanceScore *float32
 
 	numberOfStepsSet   bool
 	currentStepSet     bool
@@ -1303,6 +1318,9 @@ func (in LiveActivityStreamInput) toGenerated() generated.LiveActivityStreamRequ
 	}
 	if in.Sound != "" {
 		req.SetSound(in.Sound)
+	}
+	if in.RelevanceScore != nil {
+		req.SetRelevanceScore(*in.RelevanceScore)
 	}
 	return req
 }

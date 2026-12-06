@@ -23,6 +23,7 @@ type PushNotificationReplaceRequest struct {
 	// Additional information shown in notification and Live Activity details in ActivitySmith. Not displayed in the Push Notification or Live Activity on the device. Values must be strings, finite numbers, or booleans. At most 50 entries and 16 KB of serialized UTF-8 JSON. Omit on updates to preserve existing Metadata; send {} to clear it.
 	Metadata map[string]MetadataValue `json:"metadata,omitempty"`
 	Title string `json:"title"`
+	// Optional message body. Apple limits a notification to 4 KB, so a longer message is shortened on the device. Notification history keeps up to 16 KB.
 	Message *string `json:"message,omitempty"`
 	Subtitle *string `json:"subtitle,omitempty"`
 	// Optional HTTPS image URL without credentials for a custom notification icon. If the image cannot be loaded, the app icon is used. iOS may omit subtitle when displaying a custom icon.
@@ -33,6 +34,7 @@ type PushNotificationReplaceRequest struct {
 	Redirection *string `json:"redirection,omitempty" validate:"regexp=^[A-Za-z][A-Za-z0-9+.-]*:"`
 	// Optional interactive actions shown when users expand the notification. Cannot be combined with `media`.
 	Actions []PushNotificationAction `json:"actions,omitempty"`
+	// Optional custom JSON delivered with the notification. It counts toward Apple's 4 KB limit. Use `metadata` for details that only need to appear in the app.
 	Payload map[string]interface{} `json:"payload,omitempty"`
 	Badge *int32 `json:"badge,omitempty"`
 	// Optional tags to organize and filter notification history.

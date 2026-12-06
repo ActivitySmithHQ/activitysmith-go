@@ -1,3 +1,7 @@
+## 1.18.0
+
+Adds `RelevanceScore` to Live Activity start, update, and stream requests, so the Live Activity with the highest score shows first in the Dynamic Island and on the Lock Screen.
+
 ## 1.17.0
 
 Live Activity `open_url` buttons can now open installed apps through their URL scheme, such as `spotify://` or `claude://code`. Set `DismissAfterAction: true` on an `open_url` `LiveActivityActionInput` to end the Live Activity when someone taps it.
