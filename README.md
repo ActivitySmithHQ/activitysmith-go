@@ -714,6 +714,26 @@ activitysmith.LiveActivities.Stream(
 )
 ```
 
+### Live Activity Priority
+
+When several Live Activities run at once, iOS shows one in the Dynamic Island and lists the rest on the Lock Screen. Set `RelevanceScore` on a start, update, or stream to choose the order. Send a number from 0 to 100. Higher numbers show first. Leave it out, and iOS picks the order. The score changes only the order. Every Live Activity is still delivered. A stream keeps its score until you send a new one.
+
+```go
+relevanceScore := float32(90)
+
+activitysmith.LiveActivities.Stream(
+	"deploy-api",
+	activitysmithsdk.LiveActivityStreamInput{
+		Title:          "Deploying API",
+		Subtitle:       "Step 2 of 4",
+		Type:           "segmented_progress",
+		NumberOfSteps:  4,
+		CurrentStep:    2,
+		RelevanceScore: &relevanceScore,
+	},
+)
+```
+
 ## Lock Screen Widgets
 
 ![Lock screen widgets](https://cdn.activitysmith.com/features/lock-screen-widgets.png)
