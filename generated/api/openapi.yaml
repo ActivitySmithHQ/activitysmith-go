@@ -2060,6 +2060,15 @@ paths:
                       from the App Store and pair your device.
                     effective_channel_slugs: null
                     app_store_url: https://apps.apple.com/us/app/activitysmith/id6752254835
+                live_activity_token_missing:
+                  value:
+                    error: Live Activities unavailable
+                    code: live_activity_token_missing
+                    message: "Your iPhone is paired, but it can't start Live Activities\
+                      \ right now. Open the ActivitySmith app on your iPhone to refresh\
+                      \ it. If that doesn't help, turn on Live Activities in Settings\
+                      \ > ActivitySmith."
+                    effective_channel_slugs: null
                 no_channel_recipients:
                   value:
                     error: No recipients found
@@ -2069,8 +2078,9 @@ paths:
                     - ops
               schema:
                 $ref: '#/components/schemas/NoRecipientsError'
-          description: "No paired devices on the account, or no devices matched the\
-            \ effective channel target"
+          description: "No paired devices on the account, no devices matched the effective\
+            \ channel target, or paired devices can't start Live Activities until\
+            \ the ActivitySmith app is opened"
           headers:
             RateLimit:
               description: Current request quotas using IETF draft-8 structured fields.
@@ -2527,6 +2537,15 @@ paths:
                       from the App Store and pair your device.
                     effective_channel_slugs: null
                     app_store_url: https://apps.apple.com/us/app/activitysmith/id6752254835
+                live_activity_token_missing:
+                  value:
+                    error: Live Activities unavailable
+                    code: live_activity_token_missing
+                    message: "Your iPhone is paired, but it can't start Live Activities\
+                      \ right now. Open the ActivitySmith app on your iPhone to refresh\
+                      \ it. If that doesn't help, turn on Live Activities in Settings\
+                      \ > ActivitySmith."
+                    effective_channel_slugs: null
                 no_channel_recipients:
                   value:
                     error: No recipients found
@@ -2536,8 +2555,9 @@ paths:
                     - marketing
               schema:
                 $ref: '#/components/schemas/NoRecipientsError'
-          description: "No paired devices on the account, or no devices matched the\
-            \ effective channel target"
+          description: "No paired devices on the account, no devices matched the effective\
+            \ channel target, or paired devices can't start Live Activities until\
+            \ the ActivitySmith app is opened"
           headers:
             RateLimit:
               description: Current request quotas using IETF draft-8 structured fields.
@@ -4410,8 +4430,9 @@ components:
           - gray
           type: string
         step_colors:
-          description: "Optional. Colors for completed steps. When used with segmented_progress,\
-            \ the array length should match current_step."
+          description: "Optional. Colors for completed steps. With segmented_progress,\
+            \ send at least current_step colors and at most number_of_steps. Only\
+            \ the first current_step colors are shown."
           items:
             enum:
             - lime
@@ -4606,8 +4627,9 @@ components:
           - gray
           type: string
         step_colors:
-          description: "Optional. Colors for completed steps. When used with segmented_progress,\
-            \ the array length should match current_step."
+          description: "Optional. Colors for completed steps. With segmented_progress,\
+            \ send at least current_step colors and at most number_of_steps. Only\
+            \ the first current_step colors are shown."
           items:
             enum:
             - lime
@@ -4784,8 +4806,9 @@ components:
           - gray
           type: string
         step_colors:
-          description: "Optional. Colors for completed steps. When used with segmented_progress,\
-            \ the array length should match current_step."
+          description: "Optional. Colors for completed steps. With segmented_progress,\
+            \ send at least current_step colors and at most number_of_steps. Only\
+            \ the first current_step colors are shown."
           items:
             enum:
             - lime
@@ -4970,8 +4993,9 @@ components:
           - gray
           type: string
         step_colors:
-          description: "Optional. Colors for completed steps. When used with segmented_progress,\
-            \ the array length should match current_step."
+          description: "Optional. Colors for completed steps. With segmented_progress,\
+            \ send at least current_step colors and at most number_of_steps. Only\
+            \ the first current_step colors are shown."
           items:
             enum:
             - lime
@@ -6577,7 +6601,9 @@ components:
           description: "Machine-readable reason. no_paired_devices: the account has\
             \ no active paired iOS devices; pair an iPhone with the ActivitySmith\
             \ app. no_recipients_found: devices are paired, but none matched the targeted\
-            \ channels. Treat unknown values as a generic no-delivery error."
+            \ channels. live_activity_token_missing: Live Activity requests only;\
+            \ a device is paired, but it can't start Live Activities until the ActivitySmith\
+            \ app is opened on it. Treat unknown values as a generic no-delivery error."
           type: string
         message:
           type: string
