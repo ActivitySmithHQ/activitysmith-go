@@ -655,7 +655,7 @@ activitysmith.LiveActivities.Stream(
 
 #### Secondary action
 
-![Alert Live Activity with primary and secondary action buttons](https://cdn.activitysmith.com/features/live-activity-secondary-action.png)
+![Segmented Progress Live Activity with View Logs and Rollback buttons](https://cdn.activitysmith.com/features/live-activity-guide/secondary-action.png)
 
 Use `secondary_action` when you want a second button beside the primary `action`.
 
@@ -663,32 +663,29 @@ The secondary action button is supported for `value`, `alert`, `segmented_progre
 
 ```go
 activitysmith.LiveActivities.Stream(
-	"agent-approval",
+	"deploy-payments-api",
 	activitysmithsdk.LiveActivityStreamInput{
-		Title:   "Approval Needed",
-		Message: "Should I send the follow-up email to Brightlane?",
-		Type:    "alert",
-		Color:   "green",
-		Icon:    activitysmithsdk.AlertIcon("sparkles", "green"),
-		Badge:   activitysmithsdk.AlertBadge("Agent", "green"),
+		Title:         "Deploying payments-api",
+		Subtitle:      "Running database migrations",
+		Type:          "segmented_progress",
+		NumberOfSteps: 5,
+		CurrentStep:   3,
+		Color:         "blue",
+		Icon:          activitysmithsdk.AlertIcon("shippingbox", "purple"),
+		Badge:         activitysmithsdk.AlertBadge("Prod", "green"),
 		Action: &activitysmithsdk.LiveActivityActionInput{
-			Title:  "Send",
-			Type:   "webhook",
-			URL:    "https://agent.example.com/live-activity/approve",
-			Method: "POST",
-			Body: map[string]interface{}{
-				"approval_id": "approval_01JY3J7Q9S0P8M1V5PZK7DR4M2",
-				"decision":    "send",
-			},
+			Title: "View Logs",
+			Type:  "open_url",
+			URL:   "https://ci.example.com/deploys/482",
 		},
 		SecondaryAction: &activitysmithsdk.LiveActivityActionInput{
-			Title:  "Deny",
+			Title:  "Rollback",
 			Type:   "webhook",
-			URL:    "https://agent.example.com/live-activity/deny",
+			URL:    "https://deploy.example.com/hooks/rollback",
 			Method: "POST",
 			Body: map[string]interface{}{
-				"approval_id": "approval_01JY3J7Q9S0P8M1V5PZK7DR4M2",
-				"decision":    "deny",
+				"service":   "payments-api",
+				"deploy_id": "482",
 			},
 		},
 	},
