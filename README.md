@@ -316,7 +316,7 @@ Use a stable `streamKey` to identify the metric, job, deployment, or system you 
 
 #### Value
 
-![Value Live Activity stream example](https://cdn.activitysmith.com/features/value-live-activity.png)
+![Value Live Activity example](https://cdn.activitysmith.com/features/value-live-activity.png)
 
 ```go
 activitysmith.LiveActivities.Stream(
@@ -336,7 +336,7 @@ Send a string or number in `value`. Strings keep their formatting, including cur
 
 #### Stats
 
-![Stats Live Activity stream example](https://cdn.activitysmith.com/features/stats-live-activity.png)
+![Stats Live Activity example](https://cdn.activitysmith.com/features/stats-live-activity.png)
 
 ```go
 activitysmith.LiveActivities.Stream(
@@ -359,7 +359,7 @@ activitysmith.LiveActivities.Stream(
 
 #### Alert
 
-![Alert Live Activity stream example](https://cdn.activitysmith.com/features/alert-live-activity.png)
+![Alert Live Activity example](https://cdn.activitysmith.com/features/alert-live-activity.png)
 
 ```go
 activitysmith.LiveActivities.Stream(
@@ -376,7 +376,7 @@ activitysmith.LiveActivities.Stream(
 
 #### Metrics
 
-![Metrics Live Activity stream example](https://cdn.activitysmith.com/features/metrics-live-activity-start.png)
+![Metrics Live Activity example](https://cdn.activitysmith.com/features/metrics-live-activity-start.png)
 
 ```go
 activitysmith.LiveActivities.Stream(
@@ -395,7 +395,7 @@ activitysmith.LiveActivities.Stream(
 
 #### Segmented Progress
 
-![Segmented Progress Live Activity stream example](https://cdn.activitysmith.com/features/update-live-activity.png)
+![Segmented Progress Live Activity example](https://cdn.activitysmith.com/features/update-live-activity.png)
 
 ```go
 activitysmith.LiveActivities.Stream(
@@ -412,7 +412,7 @@ activitysmith.LiveActivities.Stream(
 
 #### Progress
 
-![Progress Live Activity stream example](https://cdn.activitysmith.com/features/progress-live-activity.png)
+![Progress Live Activity example](https://cdn.activitysmith.com/features/progress-live-activity.png)
 
 ```go
 activitysmith.LiveActivities.Stream(
@@ -428,7 +428,7 @@ activitysmith.LiveActivities.Stream(
 
 #### Timer
 
-![Timer Live Activity stream example](https://cdn.activitysmith.com/features/timer-live-activity.png)
+![Timer Live Activity example](https://cdn.activitysmith.com/features/timer-live-activity.png)
 
 ```go
 activitysmith.LiveActivities.Stream(
@@ -713,7 +713,7 @@ activitysmith.LiveActivities.Stream(
 
 ### Live Activity Priority
 
-When several Live Activities run at once, iOS shows one in the Dynamic Island and lists the rest on the Lock Screen. Set `RelevanceScore` on a start, update, or stream to choose the order. Send a number from 0 to 100. Higher numbers show first. Leave it out, and iOS picks the order. The score changes only the order. Every Live Activity is still delivered. A stream keeps its score until you send a new one.
+When several Live Activities run at once, iOS shows one in the Dynamic Island and lists the rest on the Lock Screen. Set `RelevanceScore` when you start or update a Live Activity to choose the order. Send a number from 0 to 100. Higher numbers show first. Leave it out, and iOS picks the order. The score changes only the order. Every Live Activity is still delivered. A Live Activity keeps its score until you send a new one.
 
 ```go
 relevanceScore := float32(90)
@@ -832,7 +832,7 @@ activitysmith.Notifications.Send(activitysmithsdk.PushNotificationInput{
 })
 ```
 
-On Live Activity stream updates and legacy `Update` or `End` calls, leave `Tags` nil to keep existing Tags, supply a slice to replace them, or pass `Tags: []string{}` to clear them.
+When you update or end a Live Activity, leave `Tags` nil to keep existing Tags, supply a slice to replace them, or pass `Tags: []string{}` to clear them.
 
 ```go
 activitysmith.LiveActivities.Update(activitysmithsdk.LiveActivityUpdateInput{
