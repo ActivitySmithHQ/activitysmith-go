@@ -70,7 +70,7 @@ activitysmith.Notifications.Send(input)
 input := activitysmithsdk.PushNotificationInput{
 	Title:   "Homepage ready",
 	Message: "Your agent finished the redesign.",
-	Media:   "https://cdn.example.com/output/homepage-v2.png",
+	Media:   "https://cdn.example.com/homepage-v2.png",
 }
 
 activitysmith.Notifications.Send(input)
