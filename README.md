@@ -789,6 +789,94 @@ Pass `0` to clear the badge.
 activitysmith.BadgeCount(0)
 ```
 
+## Scheduling
+
+Send a Push Notification or a Live Activity update later instead of right now. ActivitySmith stores the request and sends it at the time you pick, so your script can exit right after it schedules. See [Scheduling](https://activitysmith.com/docs/scheduling) for how scheduled sends work.
+
+### Schedule a Push Notification
+
+Call `Schedule` with `SendInSeconds` to send it after a delay. `Send` sends right away and refuses timing fields:
+
+```go
+scheduled, err := activitysmith.Notifications.Schedule(activitysmithsdk.PushNotificationInput{
+	Title:         "Standup in 5 minutes",
+	SendInSeconds: 300,
+})
+if err != nil {
+	log.Fatal(err)
+}
+
+fmt.Println(scheduled.GetScheduleId())
+```
+
+Nothing is sent yet. The result is the scheduled send. Keep its schedule ID to check on it or cancel it.
+
+To send at an exact time, set `SendAt` instead. Choose a time up to 30 days ahead. Set `SendAt` or `SendInSeconds`, not both.
+
+```go
+_, err = activitysmith.Notifications.Schedule(activitysmithsdk.PushNotificationInput{
+	Title:  "Your trial ends tomorrow",
+	SendAt: time.Date(2027, 1, 5, 9, 0, 0, 0, time.UTC),
+})
+```
+
+### Schedule Live Activity Updates
+
+`ScheduleStream` and `ScheduleEndStream` take the same inputs as `Stream` and `EndStream`. This starts a 15-minute timer in one minute and ends it 16 minutes from now:
+
+```go
+_, err = activitysmith.LiveActivities.ScheduleStream(
+	"standup-timer",
+	activitysmithsdk.LiveActivityStreamInput{
+		Title:           "Standup",
+		Type:            "timer",
+		DurationSeconds: 900,
+		SendInSeconds:   60,
+	},
+)
+
+_, err = activitysmith.LiveActivities.ScheduleEndStream(
+	"standup-timer",
+	activitysmithsdk.LiveActivityStreamEndInput{
+		SendInSeconds: 960,
+	},
+)
+```
+
+Updates to the same stream go out in order of their send times.
+
+### List and Cancel Scheduled Sends
+
+List what is still waiting:
+
+```go
+result, err := activitysmith.Scheduled.List(activitysmithsdk.ScheduledListInput{
+	Status: activitysmithsdk.ScheduledStatusScheduled,
+})
+if err != nil {
+	log.Fatal(err)
+}
+for _, send := range result.GetScheduled() {
+	fmt.Println(send.GetScheduleId(), send.GetKind(), send.GetSendAt())
+}
+```
+
+Cancel a scheduled send before it goes out:
+
+```go
+_, err = activitysmith.Scheduled.Cancel("sch_4f2a9c1e7b3d5a8e6c0f1b2d")
+```
+
+After it goes out, `Get` shows the result, such as the `notification_id` it created:
+
+```go
+send, err := activitysmith.Scheduled.Get("sch_4f2a9c1e7b3d5a8e6c0f1b2d")
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(send.GetStatus(), send.GetResult())
+```
+
 ## Metadata
 
 Metadata adds extra information to Push Notification and Live Activity details in ActivitySmith. It does not appear in the notification or Live Activity on your device.
