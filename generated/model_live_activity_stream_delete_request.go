@@ -12,6 +12,7 @@ package generated
 
 import (
 	"encoding/json"
+	"time"
 )
 
 // checks if the LiveActivityStreamDeleteRequest type satisfies the MappedNullable interface at compile time
@@ -30,6 +31,10 @@ type LiveActivityStreamDeleteRequest struct {
 	Alert *AlertPayload `json:"alert,omitempty"`
 	// Optional sound for the end. Ends are silent unless you set one. iOS plays the sound only while the screen is on. Sounds bundled with the ActivitySmith app: `arrive`, `bell`, `bells`, `bitflip`, `bloom`, `callout`, `chime`, `coin`, `corrupt`, `crest`, `cue`, `ding`, `drop`, `ember`, `emblem`, `flourish`, `glimmer`, `glint`, `glitch`, `lantern`, `nightfall`, `nudge`, `pixel`, `pop`, `signal`, `streak`, `tally`, `wand`, `whoosh`, `zip`. Use `default` for the sound picked on the device, or `none` for no sound.
 	Sound *string `json:"sound,omitempty"`
+	// End the stream at this time instead of now, up to 30 days ahead. Use ISO 8601 with a time zone, such as `2027-01-05T09:00:00Z`. The response is then `202` with a `schedule_id`. Send `send_at` or `send_in_seconds`, not both.
+	SendAt *time.Time `json:"send_at,omitempty"`
+	// End the stream after this many seconds instead of now, up to 30 days. It counts from when ActivitySmith gets the request, so your own clock does not matter. The response is then `202` with a `schedule_id`.
+	SendInSeconds *int32 `json:"send_in_seconds,omitempty"`
 }
 
 // NewLiveActivityStreamDeleteRequest instantiates a new LiveActivityStreamDeleteRequest object
@@ -273,6 +278,70 @@ func (o *LiveActivityStreamDeleteRequest) SetSound(v string) {
 	o.Sound = &v
 }
 
+// GetSendAt returns the SendAt field value if set, zero value otherwise.
+func (o *LiveActivityStreamDeleteRequest) GetSendAt() time.Time {
+	if o == nil || IsNil(o.SendAt) {
+		var ret time.Time
+		return ret
+	}
+	return *o.SendAt
+}
+
+// GetSendAtOk returns a tuple with the SendAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *LiveActivityStreamDeleteRequest) GetSendAtOk() (*time.Time, bool) {
+	if o == nil || IsNil(o.SendAt) {
+		return nil, false
+	}
+	return o.SendAt, true
+}
+
+// HasSendAt returns a boolean if a field has been set.
+func (o *LiveActivityStreamDeleteRequest) HasSendAt() bool {
+	if o != nil && !IsNil(o.SendAt) {
+		return true
+	}
+
+	return false
+}
+
+// SetSendAt gets a reference to the given time.Time and assigns it to the SendAt field.
+func (o *LiveActivityStreamDeleteRequest) SetSendAt(v time.Time) {
+	o.SendAt = &v
+}
+
+// GetSendInSeconds returns the SendInSeconds field value if set, zero value otherwise.
+func (o *LiveActivityStreamDeleteRequest) GetSendInSeconds() int32 {
+	if o == nil || IsNil(o.SendInSeconds) {
+		var ret int32
+		return ret
+	}
+	return *o.SendInSeconds
+}
+
+// GetSendInSecondsOk returns a tuple with the SendInSeconds field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *LiveActivityStreamDeleteRequest) GetSendInSecondsOk() (*int32, bool) {
+	if o == nil || IsNil(o.SendInSeconds) {
+		return nil, false
+	}
+	return o.SendInSeconds, true
+}
+
+// HasSendInSeconds returns a boolean if a field has been set.
+func (o *LiveActivityStreamDeleteRequest) HasSendInSeconds() bool {
+	if o != nil && !IsNil(o.SendInSeconds) {
+		return true
+	}
+
+	return false
+}
+
+// SetSendInSeconds gets a reference to the given int32 and assigns it to the SendInSeconds field.
+func (o *LiveActivityStreamDeleteRequest) SetSendInSeconds(v int32) {
+	o.SendInSeconds = &v
+}
+
 func (o LiveActivityStreamDeleteRequest) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -303,6 +372,12 @@ func (o LiveActivityStreamDeleteRequest) ToMap() (map[string]interface{}, error)
 	}
 	if !IsNil(o.Sound) {
 		toSerialize["sound"] = o.Sound
+	}
+	if !IsNil(o.SendAt) {
+		toSerialize["send_at"] = o.SendAt
+	}
+	if !IsNil(o.SendInSeconds) {
+		toSerialize["send_in_seconds"] = o.SendInSeconds
 	}
 	return toSerialize, nil
 }

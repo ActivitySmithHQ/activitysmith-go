@@ -11,6 +11,8 @@ Name | Type | Description | Notes
 **SecondaryAction** | Pointer to [**LiveActivityAction**](LiveActivityAction.md) | Optional secondary action button. Supported for alert, progress, segmented_progress, and value Live Activities. Uses the same open_url and webhook shapes as action, including app URL schemes and dismiss_after_action. | [optional] 
 **Alert** | Pointer to [**AlertPayload**](AlertPayload.md) |  | [optional] 
 **Sound** | Pointer to **string** | Optional sound for the end. Ends are silent unless you set one. iOS plays the sound only while the screen is on. Sounds bundled with the ActivitySmith app: &#x60;arrive&#x60;, &#x60;bell&#x60;, &#x60;bells&#x60;, &#x60;bitflip&#x60;, &#x60;bloom&#x60;, &#x60;callout&#x60;, &#x60;chime&#x60;, &#x60;coin&#x60;, &#x60;corrupt&#x60;, &#x60;crest&#x60;, &#x60;cue&#x60;, &#x60;ding&#x60;, &#x60;drop&#x60;, &#x60;ember&#x60;, &#x60;emblem&#x60;, &#x60;flourish&#x60;, &#x60;glimmer&#x60;, &#x60;glint&#x60;, &#x60;glitch&#x60;, &#x60;lantern&#x60;, &#x60;nightfall&#x60;, &#x60;nudge&#x60;, &#x60;pixel&#x60;, &#x60;pop&#x60;, &#x60;signal&#x60;, &#x60;streak&#x60;, &#x60;tally&#x60;, &#x60;wand&#x60;, &#x60;whoosh&#x60;, &#x60;zip&#x60;. Use &#x60;default&#x60; for the sound picked on the device, or &#x60;none&#x60; for no sound. | [optional] 
+**SendAt** | Pointer to **time.Time** | End the stream at this time instead of now, up to 30 days ahead. Use ISO 8601 with a time zone, such as &#x60;2027-01-05T09:00:00Z&#x60;. The response is then &#x60;202&#x60; with a &#x60;schedule_id&#x60;. Send &#x60;send_at&#x60; or &#x60;send_in_seconds&#x60;, not both. | [optional] 
+**SendInSeconds** | Pointer to **int32** | End the stream after this many seconds instead of now, up to 30 days. It counts from when ActivitySmith gets the request, so your own clock does not matter. The response is then &#x60;202&#x60; with a &#x60;schedule_id&#x60;. | [optional] 
 
 ## Methods
 
@@ -205,6 +207,56 @@ SetSound sets Sound field to given value.
 `func (o *LiveActivityStreamDeleteRequest) HasSound() bool`
 
 HasSound returns a boolean if a field has been set.
+
+### GetSendAt
+
+`func (o *LiveActivityStreamDeleteRequest) GetSendAt() time.Time`
+
+GetSendAt returns the SendAt field if non-nil, zero value otherwise.
+
+### GetSendAtOk
+
+`func (o *LiveActivityStreamDeleteRequest) GetSendAtOk() (*time.Time, bool)`
+
+GetSendAtOk returns a tuple with the SendAt field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetSendAt
+
+`func (o *LiveActivityStreamDeleteRequest) SetSendAt(v time.Time)`
+
+SetSendAt sets SendAt field to given value.
+
+### HasSendAt
+
+`func (o *LiveActivityStreamDeleteRequest) HasSendAt() bool`
+
+HasSendAt returns a boolean if a field has been set.
+
+### GetSendInSeconds
+
+`func (o *LiveActivityStreamDeleteRequest) GetSendInSeconds() int32`
+
+GetSendInSeconds returns the SendInSeconds field if non-nil, zero value otherwise.
+
+### GetSendInSecondsOk
+
+`func (o *LiveActivityStreamDeleteRequest) GetSendInSecondsOk() (*int32, bool)`
+
+GetSendInSecondsOk returns a tuple with the SendInSeconds field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetSendInSeconds
+
+`func (o *LiveActivityStreamDeleteRequest) SetSendInSeconds(v int32)`
+
+SetSendInSeconds sets SendInSeconds field to given value.
+
+### HasSendInSeconds
+
+`func (o *LiveActivityStreamDeleteRequest) HasSendInSeconds() bool`
+
+HasSendInSeconds returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

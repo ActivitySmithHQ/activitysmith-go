@@ -411,6 +411,8 @@ SendPushNotification Send a push notification
 
 Sends a push notification to devices matched by API key scope and optional target channels. Supports optional redirection URL, optional media preview or playback when the notification is expanded, and up to 4 interactive actions. `media` cannot be combined with `actions`. Optional `icon` shows a custom image, such as a logo or avatar, next to a smaller app icon. Optional `interruption_level` sets how urgently iOS presents the notification. Optional tags to organize and filter notification history.
 
+To send it later, add `send_at` or `send_in_seconds`. The response is then `202` with a `schedule_id`. At the send time, ActivitySmith sends it with the same options and the same checks as a direct send. `GET /scheduled` lists what is waiting, and `DELETE /scheduled/{schedule_id}` cancels one.
+
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiSendPushNotificationRequest
 */

@@ -5,7 +5,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Success** | **bool** |  | 
-**Operation** | **string** |  | 
+**Operation** | **string** | &#x60;paused&#x60; means the stream is paused: the update shows nothing, and resuming the stream shows the newest one. | 
 **StreamKey** | **string** |  | 
 **ActivityId** | Pointer to **NullableString** |  | [optional] 
 **PreviousActivityId** | Pointer to **string** |  | [optional] 
