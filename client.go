@@ -24,6 +24,7 @@ type Client struct {
 	LiveActivities *LiveActivitiesService
 	Metrics        *MetricsService
 	Devices        *DevicesService
+	Scheduled      *ScheduledService
 }
 
 func New(apiKey string, opts ...*Options) (*Client, error) {
@@ -48,6 +49,7 @@ func New(apiKey string, opts ...*Options) (*Client, error) {
 	client.LiveActivities = &LiveActivitiesService{client: client}
 	client.Metrics = &MetricsService{client: client}
 	client.Devices = &DevicesService{client: client}
+	client.Scheduled = &ScheduledService{client: client}
 
 	return client, nil
 }

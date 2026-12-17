@@ -209,6 +209,12 @@ type PushNotificationInput struct {
 	Tags              []string
 	// Sound is a bundled sound id, "default", or "none". Empty plays the device's Push Notifications sound.
 	Sound string
+	// SendAt schedules the Push Notification for this time, up to 30 days ahead.
+	// Use it with Notifications.Schedule. Zero sends now.
+	SendAt time.Time
+	// SendInSeconds schedules the Push Notification this many seconds from now, from 1 to 2592000.
+	// Use it with Notifications.Schedule. Zero sends now. Set SendAt or SendInSeconds, not both.
+	SendInSeconds int32
 }
 
 func (in PushNotificationInput) toGenerated() generated.PushNotificationRequest {
@@ -245,6 +251,7 @@ func (in PushNotificationInput) toGenerated() generated.PushNotificationRequest 
 	if in.Sound != "" {
 		req.SetSound(in.Sound)
 	}
+	applyScheduleTiming(&req, in.SendAt, in.SendInSeconds)
 	return req
 }
 
@@ -410,6 +417,21 @@ func applyTimerDateContentStateFields(state timerDateContentState, timerStartAt,
 	}
 	if !timerEndAt.IsZero() {
 		state.SetTimerEndAt(timerEndAt)
+	}
+}
+
+type scheduleTimingRequest interface {
+	SetSendAt(time.Time)
+	SetSendInSeconds(int32)
+}
+
+// applyScheduleTiming copies SendAt (in UTC) and SendInSeconds onto a generated request.
+func applyScheduleTiming(req scheduleTimingRequest, sendAt time.Time, sendInSeconds int32) {
+	if !sendAt.IsZero() {
+		req.SetSendAt(sendAt.UTC())
+	}
+	if sendInSeconds != 0 {
+		req.SetSendInSeconds(sendInSeconds)
 	}
 }
 
@@ -1237,6 +1259,12 @@ type LiveActivityStreamInput struct {
 	// RelevanceScore sets the order of Live Activities, from 0 to 100. The highest score shows
 	// first in the Dynamic Island and on the Lock Screen. Nil omits it; a pointer to 0 sends 0.
 	RelevanceScore *float32
+	// SendAt applies this start or update at this time, up to 30 days ahead.
+	// Use it with LiveActivities.ScheduleStream. Zero sends now.
+	SendAt time.Time
+	// SendInSeconds applies this start or update this many seconds from now, from 1 to 2592000.
+	// Use it with LiveActivities.ScheduleStream. Zero sends now. Set SendAt or SendInSeconds, not both.
+	SendInSeconds int32
 
 	numberOfStepsSet   bool
 	currentStepSet     bool
@@ -1322,6 +1350,7 @@ func (in LiveActivityStreamInput) toGenerated() generated.LiveActivityStreamRequ
 	if in.RelevanceScore != nil {
 		req.SetRelevanceScore(*in.RelevanceScore)
 	}
+	applyScheduleTiming(&req, in.SendAt, in.SendInSeconds)
 	return req
 }
 
@@ -1418,6 +1447,12 @@ type LiveActivityStreamEndInput struct {
 	// Sound is a bundled sound id, "default", or "none". Empty keeps it silent.
 	// iOS plays the sound only while the screen is on.
 	Sound string
+	// SendAt ends the stream at this time, up to 30 days ahead.
+	// Use it with LiveActivities.ScheduleEndStream. Zero ends it now.
+	SendAt time.Time
+	// SendInSeconds ends the stream this many seconds from now, from 1 to 2592000.
+	// Use it with LiveActivities.ScheduleEndStream. Zero ends it now. Set SendAt or SendInSeconds, not both.
+	SendInSeconds int32
 
 	numberOfStepsSet   bool
 	currentStepSet     bool
@@ -1499,6 +1534,7 @@ func (in LiveActivityStreamEndInput) toGenerated() generated.LiveActivityStreamD
 	if in.Alert != nil {
 		req.SetAlert(*in.Alert)
 	}
+	applyScheduleTiming(req, in.SendAt, in.SendInSeconds)
 	return *req
 }
 

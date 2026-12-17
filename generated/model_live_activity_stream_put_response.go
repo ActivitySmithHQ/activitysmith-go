@@ -23,6 +23,7 @@ var _ MappedNullable = &LiveActivityStreamPutResponse{}
 // LiveActivityStreamPutResponse Returned after a managed stream request is reconciled.
 type LiveActivityStreamPutResponse struct {
 	Success bool `json:"success"`
+	// `paused` means the stream is paused: the update shows nothing, and resuming the stream shows the newest one.
 	Operation string `json:"operation"`
 	StreamKey string `json:"stream_key"`
 	ActivityId NullableString `json:"activity_id,omitempty"`

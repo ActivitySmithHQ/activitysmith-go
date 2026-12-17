@@ -11,9 +11,13 @@ type NotificationsService struct {
 	client *Client
 }
 
+// Send sends a Push Notification now. To send it later, set SendAt or SendInSeconds and use Schedule.
 func (s *NotificationsService) Send(input any) (*generated.PushNotificationResponse, error) {
 	request, err := normalizePushNotificationRequest(input)
 	if err != nil {
+		return nil, err
+	}
+	if err := rejectScheduleTiming(request.SendAt, request.SendInSeconds, "Notifications.Schedule"); err != nil {
 		return nil, err
 	}
 
@@ -23,6 +27,27 @@ func (s *NotificationsService) Send(input any) (*generated.PushNotificationRespo
 		Execute()
 
 	return response, err
+}
+
+// Schedule schedules a Push Notification for later. It takes the same input as Send,
+// with SendAt or SendInSeconds set. Nothing is sent yet: the result is the scheduled send,
+// with the ScheduleId you can pass to Scheduled.Get or Scheduled.Cancel.
+func (s *NotificationsService) Schedule(input any) (*generated.ScheduledSendAcceptedResponse, error) {
+	request, err := normalizePushNotificationRequest(input)
+	if err != nil {
+		return nil, err
+	}
+	request.SendAt, err = requireScheduleTiming(request.SendAt, request.SendInSeconds)
+	if err != nil {
+		return nil, err
+	}
+
+	_, httpResponse, err := s.client.apiClient.PushNotificationsAPI.
+		SendPushNotification(s.client.ctx).
+		PushNotificationRequest(request).
+		Execute()
+
+	return scheduledSendAccepted(httpResponse, err)
 }
 
 // Backward-compatible alias.

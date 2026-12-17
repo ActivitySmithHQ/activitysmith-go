@@ -12,6 +12,7 @@ package generated
 
 import (
 	"encoding/json"
+	"time"
 	"fmt"
 )
 
@@ -44,6 +45,10 @@ type PushNotificationRequest struct {
 	Target *ChannelTarget `json:"target,omitempty"`
 	// Optional tags to organize and filter notification history.
 	Tags []string `json:"tags,omitempty"`
+	// Send the Push Notification at this time instead of now, up to 30 days ahead. Use ISO 8601 with a time zone, such as `2027-01-05T09:00:00Z`. The response is then `202` with a `schedule_id`. Send `send_at` or `send_in_seconds`, not both.
+	SendAt *time.Time `json:"send_at,omitempty"`
+	// Send the Push Notification after this many seconds instead of now, up to 30 days. It counts from when ActivitySmith gets the request, so your own clock does not matter. The response is then `202` with a `schedule_id`.
+	SendInSeconds *int32 `json:"send_in_seconds,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -507,6 +512,70 @@ func (o *PushNotificationRequest) SetTags(v []string) {
 	o.Tags = v
 }
 
+// GetSendAt returns the SendAt field value if set, zero value otherwise.
+func (o *PushNotificationRequest) GetSendAt() time.Time {
+	if o == nil || IsNil(o.SendAt) {
+		var ret time.Time
+		return ret
+	}
+	return *o.SendAt
+}
+
+// GetSendAtOk returns a tuple with the SendAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *PushNotificationRequest) GetSendAtOk() (*time.Time, bool) {
+	if o == nil || IsNil(o.SendAt) {
+		return nil, false
+	}
+	return o.SendAt, true
+}
+
+// HasSendAt returns a boolean if a field has been set.
+func (o *PushNotificationRequest) HasSendAt() bool {
+	if o != nil && !IsNil(o.SendAt) {
+		return true
+	}
+
+	return false
+}
+
+// SetSendAt gets a reference to the given time.Time and assigns it to the SendAt field.
+func (o *PushNotificationRequest) SetSendAt(v time.Time) {
+	o.SendAt = &v
+}
+
+// GetSendInSeconds returns the SendInSeconds field value if set, zero value otherwise.
+func (o *PushNotificationRequest) GetSendInSeconds() int32 {
+	if o == nil || IsNil(o.SendInSeconds) {
+		var ret int32
+		return ret
+	}
+	return *o.SendInSeconds
+}
+
+// GetSendInSecondsOk returns a tuple with the SendInSeconds field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *PushNotificationRequest) GetSendInSecondsOk() (*int32, bool) {
+	if o == nil || IsNil(o.SendInSeconds) {
+		return nil, false
+	}
+	return o.SendInSeconds, true
+}
+
+// HasSendInSeconds returns a boolean if a field has been set.
+func (o *PushNotificationRequest) HasSendInSeconds() bool {
+	if o != nil && !IsNil(o.SendInSeconds) {
+		return true
+	}
+
+	return false
+}
+
+// SetSendInSeconds gets a reference to the given int32 and assigns it to the SendInSeconds field.
+func (o *PushNotificationRequest) SetSendInSeconds(v int32) {
+	o.SendInSeconds = &v
+}
+
 func (o PushNotificationRequest) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -556,6 +625,12 @@ func (o PushNotificationRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Tags) {
 		toSerialize["tags"] = o.Tags
+	}
+	if !IsNil(o.SendAt) {
+		toSerialize["send_at"] = o.SendAt
+	}
+	if !IsNil(o.SendInSeconds) {
+		toSerialize["send_in_seconds"] = o.SendInSeconds
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -614,6 +689,8 @@ func (o *PushNotificationRequest) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "sound")
 		delete(additionalProperties, "target")
 		delete(additionalProperties, "tags")
+		delete(additionalProperties, "send_at")
+		delete(additionalProperties, "send_in_seconds")
 		o.AdditionalProperties = additionalProperties
 	}
 

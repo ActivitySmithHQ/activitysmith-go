@@ -15,6 +15,9 @@ tags:
   name: AppIconBadges
 - description: "Start, update, stream, and end Live Activities."
   name: LiveActivities
+- description: List and cancel the Push Notifications and Live Activity updates you
+    scheduled with `send_at` or `send_in_seconds`.
+  name: Scheduling
 - description: Create metrics and update the values shown in ActivitySmith widgets.
   name: Metrics
 - description: List the iPhones and iPads paired to your account.
@@ -288,13 +291,10 @@ paths:
             }'
   /push-notification:
     post:
-      description: "Sends a push notification to devices matched by API key scope\
-        \ and optional target channels. Supports optional redirection URL, optional\
-        \ media preview or playback when the notification is expanded, and up to 4\
-        \ interactive actions. `media` cannot be combined with `actions`. Optional\
-        \ `icon` shows a custom image, such as a logo or avatar, next to a smaller\
-        \ app icon. Optional `interruption_level` sets how urgently iOS presents the\
-        \ notification. Optional tags to organize and filter notification history."
+      description: |-
+        Sends a push notification to devices matched by API key scope and optional target channels. Supports optional redirection URL, optional media preview or playback when the notification is expanded, and up to 4 interactive actions. `media` cannot be combined with `actions`. Optional `icon` shows a custom image, such as a logo or avatar, next to a smaller app icon. Optional `interruption_level` sets how urgently iOS presents the notification. Optional tags to organize and filter notification history.
+
+        To send it later, add `send_at` or `send_in_seconds`. The response is then `202` with a `schedule_id`. At the send time, ActivitySmith sends it with the same options and the same checks as a direct send. `GET /scheduled` lists what is waiting, and `DELETE /scheduled/{schedule_id}` cancels one.
       operationId: sendPushNotification
       requestBody:
         content:
@@ -441,6 +441,54 @@ paths:
               schema:
                 type: string
               style: simple
+        "202":
+          content:
+            application/json:
+              examples:
+                scheduled:
+                  value:
+                    success: true
+                    scheduled: true
+                    schedule_id: sch_4f2a9c1e7b3d5a8e6c0f1b2d
+                    kind: push_notification
+                    status: scheduled
+                    status_reason: null
+                    send_at: 2027-01-05T09:00:00.000Z
+                    stream_key: null
+                    request:
+                      title: Standup in 5 minutes
+                      redirection: shortcuts://run-shortcut?name=Standup
+                    result: null
+                    created_at: 2027-01-05T08:55:00.000Z
+                    finished_at: null
+                    message: Scheduled for 2027-01-05T09:00:00.000Z. Cancel it with
+                      DELETE /scheduled/sch_4f2a9c1e7b3d5a8e6c0f1b2d.
+              schema:
+                $ref: '#/components/schemas/ScheduledSendAcceptedResponse'
+          description: Scheduled. Nothing is sent until `send_at`.
+          headers:
+            RateLimit:
+              description: Current request quotas using IETF draft-8 structured fields.
+                Each named policy includes r (remaining requests) and t (seconds until
+                reset). Multiple policies may apply.
+              example: "\"public-api-ip:notifications\"; r=599; t=60, \"account:notifications\"\
+                ; r=59; t=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
+            RateLimit-Policy:
+              description: "Each named policy includes q (request quota) and w (window\
+                \ in seconds). Each feature has an independent IP limit of 600 requests\
+                \ per 60 seconds. Independent account limits per 60 seconds are: Push\
+                \ Notifications 60, badges 60, Live Activities 300, and metric updates\
+                \ 300."
+              example: "\"public-api-ip:notifications\"; q=600; w=60, \"account:notifications\"\
+                ; q=60; w=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
         "400":
           content:
             application/json:
@@ -455,6 +503,12 @@ paths:
                     code: invalid_tags
                     message: "tags must use 1-64 lowercase letters, numbers, dashes,\
                       \ underscores, periods, or colons"
+                send_at_in_past:
+                  value:
+                    error: send_at is in the past
+                    code: send_at_in_past
+                    message: "send_at is in the past. The server time is 2027-01-05T09:00:00.000Z.\
+                      \ To send after a delay, use send_in_seconds."
               schema:
                 $ref: '#/components/schemas/BadRequestError'
           description: Bad request (invalid payload or channel targeting input)
@@ -586,6 +640,12 @@ paths:
                     message: No active iOS devices matched the targeted channels.
                     effective_channel_slugs:
                     - marketing
+                scheduled_send_limit_reached:
+                  value:
+                    error: Too many scheduled sends
+                    code: scheduled_send_limit_reached
+                    message: This account already has 500 scheduled sends waiting.
+                      Cancel some or wait until they are sent.
               schema:
                 $ref: '#/components/schemas/NoRecipientsError'
           description: "No paired devices on the account, or no devices matched the\
@@ -1445,12 +1505,10 @@ paths:
             -H "Authorization: Bearer $ACTIVITYSMITH_API_KEY"
   /live-activity/stream/{stream_key}:
     delete:
-      description: "Use this endpoint when the process you are tracking is finished\
-        \ and you no longer want the Live Activity on your devices. ActivitySmith\
-        \ ends the current Live Activity for this stream and dismisses it from devices.\
-        \ If you need direct lifecycle control, use /live-activity/start, /live-activity/update,\
-        \ and /live-activity/end instead. Use secondary_action for a second button\
-        \ on alert, progress, segmented_progress, and value Live Activities."
+      description: |-
+        Use this endpoint when the process you are tracking is finished and you no longer want the Live Activity on your devices. ActivitySmith ends the current Live Activity for this stream and dismisses it from devices. If you need direct lifecycle control, use /live-activity/start, /live-activity/update, and /live-activity/end instead. Use secondary_action for a second button on alert, progress, segmented_progress, and value Live Activities.
+
+        To end the stream later, add `send_at` or `send_in_seconds` to the body. The response is then `202` with a `schedule_id`. `GET /scheduled` lists what is waiting, and `DELETE /scheduled/{schedule_id}` cancels one.
       operationId: endLiveActivityStream
       parameters:
       - description: "Stable identifier for one ongoing thing. Allowed characters:\
@@ -1547,6 +1605,52 @@ paths:
               schema:
                 type: string
               style: simple
+        "202":
+          content:
+            application/json:
+              examples:
+                scheduled:
+                  value:
+                    success: true
+                    scheduled: true
+                    schedule_id: sch_9b1d3f5a7c2e4b6d8f0a1c3e
+                    kind: live_activity_stream_end
+                    status: scheduled
+                    status_reason: null
+                    send_at: 2027-01-05T09:30:00.000Z
+                    stream_key: standup-timer
+                    request: {}
+                    result: null
+                    created_at: 2027-01-05T09:00:00.000Z
+                    finished_at: null
+                    message: Scheduled for 2027-01-05T09:30:00.000Z. Cancel it with
+                      DELETE /scheduled/sch_9b1d3f5a7c2e4b6d8f0a1c3e.
+              schema:
+                $ref: '#/components/schemas/ScheduledSendAcceptedResponse'
+          description: Scheduled. Nothing is sent until `send_at`.
+          headers:
+            RateLimit:
+              description: Current request quotas using IETF draft-8 structured fields.
+                Each named policy includes r (remaining requests) and t (seconds until
+                reset). Multiple policies may apply.
+              example: "\"public-api-ip:live-activities\"; r=599; t=60, \"account:live-activities\"\
+                ; r=299; t=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
+            RateLimit-Policy:
+              description: "Each named policy includes q (request quota) and w (window\
+                \ in seconds). Each feature has an independent IP limit of 600 requests\
+                \ per 60 seconds. Independent account limits per 60 seconds are: Push\
+                \ Notifications 60, badges 60, Live Activities 300, and metric updates\
+                \ 300."
+              example: "\"public-api-ip:live-activities\"; q=600; w=60, \"account:live-activities\"\
+                ; q=300; w=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
         "400":
           content:
             application/json:
@@ -1556,6 +1660,12 @@ paths:
                     error: Invalid stream_key
                     message: "stream_key must contain only letters, numbers, underscores,\
                       \ and hyphens"
+                send_at_in_past:
+                  value:
+                    error: send_at is in the past
+                    code: send_at_in_past
+                    message: "send_at is in the past. The server time is 2027-01-05T09:00:00.000Z.\
+                      \ To send after a delay, use send_in_seconds."
               schema:
                 $ref: '#/components/schemas/BadRequestError'
           description: Bad request (invalid stream_key or action)
@@ -1594,6 +1704,42 @@ paths:
               schema:
                 $ref: '#/components/schemas/NotFoundError'
           description: Managed stream not found
+          headers:
+            RateLimit:
+              description: Current request quotas using IETF draft-8 structured fields.
+                Each named policy includes r (remaining requests) and t (seconds until
+                reset). Multiple policies may apply.
+              example: "\"public-api-ip:live-activities\"; r=599; t=60, \"account:live-activities\"\
+                ; r=299; t=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
+            RateLimit-Policy:
+              description: "Each named policy includes q (request quota) and w (window\
+                \ in seconds). Each feature has an independent IP limit of 600 requests\
+                \ per 60 seconds. Independent account limits per 60 seconds are: Push\
+                \ Notifications 60, badges 60, Live Activities 300, and metric updates\
+                \ 300."
+              example: "\"public-api-ip:live-activities\"; q=600; w=60, \"account:live-activities\"\
+                ; q=300; w=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
+        "422":
+          content:
+            application/json:
+              examples:
+                scheduled_send_limit_reached:
+                  value:
+                    error: Too many scheduled sends
+                    code: scheduled_send_limit_reached
+                    message: This account already has 500 scheduled sends waiting.
+                      Cancel some or wait until they are sent.
+              schema:
+                $ref: '#/components/schemas/BadRequestError'
+          description: Too many scheduled sends waiting
           headers:
             RateLimit:
               description: Current request quotas using IETF draft-8 structured fields.
@@ -1778,16 +1924,10 @@ paths:
               }
             }'
     put:
-      description: "Use a stable stream_key for each ongoing thing you want to show\
-        \ as a Live Activity. Send the latest content_state whenever it changes, and\
-        \ ActivitySmith will keep the Live Activity in sync. For timer streams, send\
-        \ duration_seconds to start or reset the timer, and timer_start_at when the\
-        \ timer started earlier, for example to show time already gone in the progress\
-        \ bar. Omit them on later updates to preserve the existing timer window. Use\
-        \ secondary_action for a second button on alert, progress, segmented_progress,\
-        \ and value Live Activities. Optional tags to organize and filter notification\
-        \ history. On later stream updates, omit tags to keep the current tags, send\
-        \ tags again to replace them, or send an empty array to clear them."
+      description: |-
+        Use a stable stream_key for each ongoing thing you want to show as a Live Activity. Send the latest content_state whenever it changes, and ActivitySmith will keep the Live Activity in sync. For timer streams, send duration_seconds to start or reset the timer, and timer_start_at when the timer started earlier, for example to show time already gone in the progress bar. Omit them on later updates to preserve the existing timer window. Use secondary_action for a second button on alert, progress, segmented_progress, and value Live Activities. Optional tags to organize and filter notification history. On later stream updates, omit tags to keep the current tags, send tags again to replace them, or send an empty array to clear them. While a stream is paused, updates return `operation: "paused"` and show nothing; resuming the stream shows the newest one.
+
+        To apply the update later, add `send_at` or `send_in_seconds`. The response is then `202` with a `schedule_id`. Scheduled updates to the same stream go out in order of their send times. `GET /scheduled` lists what is waiting, and `DELETE /scheduled/{schedule_id}` cancels one.
       operationId: reconcileLiveActivityStream
       parameters:
       - description: "Stable identifier for one ongoing thing. Allowed characters:\
@@ -1841,27 +1981,27 @@ paths:
                     type: timer
                     duration_seconds: 300
                     color: cyan
-              approval_secondary_actions:
+              deploy_secondary_actions:
                 value:
                   content_state:
-                    title: Approval Needed
-                    message: Should I send the follow-up email to Brightlane?
-                    type: alert
-                    color: cyan
+                    title: Deploying payments-api
+                    subtitle: Running database migrations
+                    type: segmented_progress
+                    number_of_steps: 5
+                    current_step: 3
+                    color: blue
                   action:
-                    title: Send
-                    type: webhook
-                    url: https://example.com/hooks/approvals/send
-                    method: POST
-                    body:
-                      approval_id: appr_123
+                    title: View Logs
+                    type: open_url
+                    url: https://ci.example.com/deploys/482
                   secondary_action:
-                    title: Deny
+                    title: Rollback
                     type: webhook
-                    url: https://example.com/hooks/approvals/deny
+                    url: https://deploy.example.com/hooks/rollback
                     method: POST
                     body:
-                      approval_id: appr_123
+                      service: payments-api
+                      deploy_id: "482"
               tagged:
                 summary: Organize notification history with tags
                 value:
@@ -1913,6 +2053,7 @@ paths:
                     operation: paused
                     stream_key: prod-web-1
                     activity_id: null
+                    message: The stream is paused. Resume it to show this update.
                     timestamp: 2025-08-12T12:10:00.000Z
                 tagged:
                   value:
@@ -1928,6 +2069,56 @@ paths:
               schema:
                 $ref: '#/components/schemas/LiveActivityStreamPutResponse'
           description: Stream reconciled
+          headers:
+            RateLimit:
+              description: Current request quotas using IETF draft-8 structured fields.
+                Each named policy includes r (remaining requests) and t (seconds until
+                reset). Multiple policies may apply.
+              example: "\"public-api-ip:live-activities\"; r=599; t=60, \"account:live-activities\"\
+                ; r=299; t=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
+            RateLimit-Policy:
+              description: "Each named policy includes q (request quota) and w (window\
+                \ in seconds). Each feature has an independent IP limit of 600 requests\
+                \ per 60 seconds. Independent account limits per 60 seconds are: Push\
+                \ Notifications 60, badges 60, Live Activities 300, and metric updates\
+                \ 300."
+              example: "\"public-api-ip:live-activities\"; q=600; w=60, \"account:live-activities\"\
+                ; q=300; w=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
+        "202":
+          content:
+            application/json:
+              examples:
+                scheduled:
+                  value:
+                    success: true
+                    scheduled: true
+                    schedule_id: sch_2c4e6a8b0d1f3a5c7e9b1d3f
+                    kind: live_activity_stream_set
+                    status: scheduled
+                    status_reason: null
+                    send_at: 2027-01-05T09:00:00.000Z
+                    stream_key: standup-timer
+                    request:
+                      content_state:
+                        title: Standup
+                        type: timer
+                        duration_seconds: 900
+                    result: null
+                    created_at: 2027-01-05T08:55:00.000Z
+                    finished_at: null
+                    message: Scheduled for 2027-01-05T09:00:00.000Z. Cancel it with
+                      DELETE /scheduled/sch_2c4e6a8b0d1f3a5c7e9b1d3f.
+              schema:
+                $ref: '#/components/schemas/ScheduledSendAcceptedResponse'
+          description: Scheduled. Nothing is sent until `send_at`.
           headers:
             RateLimit:
               description: Current request quotas using IETF draft-8 structured fields.
@@ -1969,6 +2160,12 @@ paths:
                     error: Invalid tags
                     code: invalid_tags
                     message: tags must contain at most 20 unique values
+                send_at_in_past:
+                  value:
+                    error: send_at is in the past
+                    code: send_at_in_past
+                    message: "send_at is in the past. The server time is 2027-01-05T09:00:00.000Z.\
+                      \ To send after a delay, use send_in_seconds."
               schema:
                 $ref: '#/components/schemas/BadRequestError'
           description: "Bad request (invalid stream_key, payload, action, or channel\
@@ -2060,6 +2257,15 @@ paths:
                       from the App Store and pair your device.
                     effective_channel_slugs: null
                     app_store_url: https://apps.apple.com/us/app/activitysmith/id6752254835
+                live_activity_token_missing:
+                  value:
+                    error: Live Activities unavailable
+                    code: live_activity_token_missing
+                    message: "Your iPhone is paired, but it can't start Live Activities\
+                      \ right now. Open the ActivitySmith app on your iPhone to refresh\
+                      \ it. If that doesn't help, turn on Live Activities in Settings\
+                      \ > ActivitySmith."
+                    effective_channel_slugs: null
                 no_channel_recipients:
                   value:
                     error: No recipients found
@@ -2067,10 +2273,17 @@ paths:
                     message: No active iOS devices matched the targeted channels.
                     effective_channel_slugs:
                     - ops
+                scheduled_send_limit_reached:
+                  value:
+                    error: Too many scheduled sends
+                    code: scheduled_send_limit_reached
+                    message: This account already has 500 scheduled sends waiting.
+                      Cancel some or wait until they are sent.
               schema:
                 $ref: '#/components/schemas/NoRecipientsError'
-          description: "No paired devices on the account, or no devices matched the\
-            \ effective channel target"
+          description: "No paired devices on the account, no devices matched the effective\
+            \ channel target, or paired devices can't start Live Activities until\
+            \ the ActivitySmith app is opened"
           headers:
             RateLimit:
               description: Current request quotas using IETF draft-8 structured fields.
@@ -2339,27 +2552,27 @@ paths:
                     type: timer
                     duration_seconds: 300
                     color: cyan
-              approval_secondary_actions:
+              deploy_secondary_actions:
                 value:
                   content_state:
-                    title: Approval Needed
-                    message: Should I send the follow-up email to Brightlane?
-                    type: alert
-                    color: cyan
+                    title: Deploying payments-api
+                    subtitle: Running database migrations
+                    type: segmented_progress
+                    number_of_steps: 5
+                    current_step: 3
+                    color: blue
                   action:
-                    title: Send
-                    type: webhook
-                    url: https://example.com/hooks/approvals/send
-                    method: POST
-                    body:
-                      approval_id: appr_123
+                    title: View Logs
+                    type: open_url
+                    url: https://ci.example.com/deploys/482
                   secondary_action:
-                    title: Deny
+                    title: Rollback
                     type: webhook
-                    url: https://example.com/hooks/approvals/deny
+                    url: https://deploy.example.com/hooks/rollback
                     method: POST
                     body:
-                      approval_id: appr_123
+                      service: payments-api
+                      deploy_id: "482"
               tagged:
                 summary: Organize notification history with tags
                 value:
@@ -2527,6 +2740,15 @@ paths:
                       from the App Store and pair your device.
                     effective_channel_slugs: null
                     app_store_url: https://apps.apple.com/us/app/activitysmith/id6752254835
+                live_activity_token_missing:
+                  value:
+                    error: Live Activities unavailable
+                    code: live_activity_token_missing
+                    message: "Your iPhone is paired, but it can't start Live Activities\
+                      \ right now. Open the ActivitySmith app on your iPhone to refresh\
+                      \ it. If that doesn't help, turn on Live Activities in Settings\
+                      \ > ActivitySmith."
+                    effective_channel_slugs: null
                 no_channel_recipients:
                   value:
                     error: No recipients found
@@ -2536,8 +2758,9 @@ paths:
                     - marketing
               schema:
                 $ref: '#/components/schemas/NoRecipientsError'
-          description: "No paired devices on the account, or no devices matched the\
-            \ effective channel target"
+          description: "No paired devices on the account, no devices matched the effective\
+            \ channel target, or paired devices can't start Live Activities until\
+            \ the ActivitySmith app is opened"
           headers:
             RateLimit:
               description: Current request quotas using IETF draft-8 structured fields.
@@ -3327,6 +3550,552 @@ paths:
                 "auto_dismiss_minutes": 2
               }
             }'
+  /scheduled:
+    get:
+      description: |-
+        Lists the Push Notifications and Live Activity updates you scheduled with `send_at` or `send_in_seconds`. Each one has its send time, status, and result. Filtered by `status=scheduled` or `status=sending`, the list starts with the soonest send. Otherwise it starts with the latest. ActivitySmith keeps finished ones for 30 days.
+
+        `server_time` is the server's clock. Compare it with `send_at` to see how long is left, even if your own clock is off. An API key limited to Channels sees only what it scheduled.
+      operationId: listScheduledSends
+      parameters:
+      - description: Only return scheduled sends with this status. Use `scheduled`
+          to see what is still waiting. Omit for all.
+        explode: true
+        in: query
+        name: status
+        required: false
+        schema:
+          enum:
+          - scheduled
+          - sending
+          - sent
+          - failed
+          - cancelled
+          type: string
+        style: form
+      - description: Only return this kind of scheduled send. Omit for all.
+        explode: true
+        in: query
+        name: kind
+        required: false
+        schema:
+          enum:
+          - push_notification
+          - live_activity_stream_set
+          - live_activity_stream_end
+          type: string
+        style: form
+      - description: Only return updates for this Live Activity stream.
+        explode: true
+        in: query
+        name: stream_key
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Maximum scheduled sends to return.
+        explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 50
+          maximum: 100
+          minimum: 1
+          type: integer
+        style: form
+      - description: Scheduled sends to skip. Use `meta.next_offset` from the previous
+          page.
+        explode: true
+        in: query
+        name: offset
+        required: false
+        schema:
+          default: 0
+          minimum: 0
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    scheduled:
+                    - schedule_id: sch_4f2a9c1e7b3d5a8e6c0f1b2d
+                      kind: push_notification
+                      status: scheduled
+                      status_reason: null
+                      send_at: 2027-01-05T09:00:00.000Z
+                      stream_key: null
+                      request:
+                        title: Standup in 5 minutes
+                        redirection: shortcuts://run-shortcut?name=Standup
+                      result: null
+                      created_at: 2027-01-05T08:55:00.000Z
+                      finished_at: null
+                    - schedule_id: sch_9b1d3f5a7c2e4b6d8f0a1c3e
+                      kind: live_activity_stream_end
+                      status: scheduled
+                      status_reason: null
+                      send_at: 2027-01-05T09:30:00.000Z
+                      stream_key: standup-timer
+                      request: {}
+                      result: null
+                      created_at: 2027-01-05T09:00:00.000Z
+                      finished_at: null
+                    meta:
+                      total: 2
+                      limit: 50
+                      offset: 0
+                      has_more: false
+                      next_offset: null
+                    server_time: 2027-01-05T08:56:00.000Z
+              schema:
+                $ref: '#/components/schemas/ScheduledSendListResponse'
+          description: Scheduled sends
+          headers:
+            RateLimit:
+              description: Current request quotas using IETF draft-8 structured fields.
+                Each named policy includes r (remaining requests) and t (seconds until
+                reset). Multiple policies may apply.
+              example: "\"public-api-ip:scheduled\"; r=599; t=60, \"account:scheduled\"\
+                ; r=119; t=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
+            RateLimit-Policy:
+              description: "Each named policy includes q (request quota) and w (window\
+                \ in seconds). Listing, reading, and cancelling scheduled sends have\
+                \ an IP limit of 600 requests and share an account limit of 120 requests\
+                \ per 60 seconds. These requests do not count toward the Push Notification\
+                \ or Live Activity limits."
+              example: "\"public-api-ip:scheduled\"; q=600; w=60, \"account:scheduled\"\
+                ; q=120; w=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
+        "400":
+          content:
+            application/json:
+              examples:
+                invalid_status:
+                  value:
+                    error: Invalid status
+                    code: invalid_status
+                    message: "status must be one of scheduled, sending, sent, failed,\
+                      \ cancelled."
+              schema:
+                $ref: '#/components/schemas/BadRequestError'
+          description: Invalid filter
+          headers:
+            RateLimit:
+              description: Current request quotas using IETF draft-8 structured fields.
+                Each named policy includes r (remaining requests) and t (seconds until
+                reset). Multiple policies may apply.
+              example: "\"public-api-ip:scheduled\"; r=599; t=60, \"account:scheduled\"\
+                ; r=119; t=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
+            RateLimit-Policy:
+              description: "Each named policy includes q (request quota) and w (window\
+                \ in seconds). Listing, reading, and cancelling scheduled sends have\
+                \ an IP limit of 600 requests and share an account limit of 120 requests\
+                \ per 60 seconds. These requests do not count toward the Push Notification\
+                \ or Live Activity limits."
+              example: "\"public-api-ip:scheduled\"; q=600; w=60, \"account:scheduled\"\
+                ; q=120; w=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
+        "429":
+          content:
+            application/json:
+              examples:
+                rate_limited:
+                  value:
+                    error: Rate limit exceeded
+                    message: "Too many requests, please try again later."
+              schema:
+                $ref: '#/components/schemas/RateLimitError'
+          description: Rate limit exceeded
+          headers:
+            RateLimit:
+              description: Current request quotas using IETF draft-8 structured fields.
+                Each named policy includes r (remaining requests) and t (seconds until
+                reset). Multiple policies may apply.
+              example: "\"public-api-ip:scheduled\"; r=599; t=60, \"account:scheduled\"\
+                ; r=119; t=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
+            RateLimit-Policy:
+              description: "Each named policy includes q (request quota) and w (window\
+                \ in seconds). Listing, reading, and cancelling scheduled sends have\
+                \ an IP limit of 600 requests and share an account limit of 120 requests\
+                \ per 60 seconds. These requests do not count toward the Push Notification\
+                \ or Live Activity limits."
+              example: "\"public-api-ip:scheduled\"; q=600; w=60, \"account:scheduled\"\
+                ; q=120; w=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
+      summary: List scheduled sends
+      tags:
+      - Scheduling
+      x-codeSamples:
+      - lang: bash
+        label: cURL
+        source: |-
+          curl "https://activitysmith.com/api/scheduled?status=scheduled" \
+            -H "Authorization: Bearer $ACTIVITYSMITH_API_KEY"
+  /scheduled/{schedule_id}:
+    delete:
+      description: "Cancels a scheduled send before it goes out. Cancelling one that\
+        \ is already cancelled returns the same response. One that was sent, failed,\
+        \ or is being sent right now returns `409`. To clear a Push Notification that\
+        \ was already sent, use `POST /push-notification/{notification_id}/dismiss`."
+      operationId: cancelScheduledSend
+      parameters:
+      - description: The `schedule_id` returned when it was scheduled.
+        explode: false
+        in: path
+        name: schedule_id
+        required: true
+        schema:
+          minLength: 1
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                cancelled:
+                  value:
+                    success: true
+                    schedule_id: sch_4f2a9c1e7b3d5a8e6c0f1b2d
+                    kind: push_notification
+                    status: cancelled
+                    status_reason: cancelled_by_request
+                    send_at: 2027-01-05T09:00:00.000Z
+                    stream_key: null
+                    request:
+                      title: Standup in 5 minutes
+                      redirection: shortcuts://run-shortcut?name=Standup
+                    result: null
+                    created_at: 2027-01-05T08:55:00.000Z
+                    finished_at: 2027-01-05T08:57:00.000Z
+              schema:
+                $ref: '#/components/schemas/ScheduledSendCancelResponse'
+          description: Cancelled
+          headers:
+            RateLimit:
+              description: Current request quotas using IETF draft-8 structured fields.
+                Each named policy includes r (remaining requests) and t (seconds until
+                reset). Multiple policies may apply.
+              example: "\"public-api-ip:scheduled\"; r=599; t=60, \"account:scheduled\"\
+                ; r=119; t=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
+            RateLimit-Policy:
+              description: "Each named policy includes q (request quota) and w (window\
+                \ in seconds). Listing, reading, and cancelling scheduled sends have\
+                \ an IP limit of 600 requests and share an account limit of 120 requests\
+                \ per 60 seconds. These requests do not count toward the Push Notification\
+                \ or Live Activity limits."
+              example: "\"public-api-ip:scheduled\"; q=600; w=60, \"account:scheduled\"\
+                ; q=120; w=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
+        "404":
+          content:
+            application/json:
+              examples:
+                not_found:
+                  value:
+                    error: Scheduled send not found
+                    code: scheduled_send_not_found
+                    message: No scheduled send sch_4f2a9c1e7b3d5a8e6c0f1b2d on this
+                      account.
+              schema:
+                $ref: '#/components/schemas/NotFoundError'
+          description: Scheduled send not found
+          headers:
+            RateLimit:
+              description: Current request quotas using IETF draft-8 structured fields.
+                Each named policy includes r (remaining requests) and t (seconds until
+                reset). Multiple policies may apply.
+              example: "\"public-api-ip:scheduled\"; r=599; t=60, \"account:scheduled\"\
+                ; r=119; t=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
+            RateLimit-Policy:
+              description: "Each named policy includes q (request quota) and w (window\
+                \ in seconds). Listing, reading, and cancelling scheduled sends have\
+                \ an IP limit of 600 requests and share an account limit of 120 requests\
+                \ per 60 seconds. These requests do not count toward the Push Notification\
+                \ or Live Activity limits."
+              example: "\"public-api-ip:scheduled\"; q=600; w=60, \"account:scheduled\"\
+                ; q=120; w=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
+        "409":
+          content:
+            application/json:
+              examples:
+                already_sent:
+                  value:
+                    error: Scheduled send already finished
+                    code: scheduled_send_not_pending
+                    message: It is already sent.
+                    schedule_id: sch_4f2a9c1e7b3d5a8e6c0f1b2d
+                    kind: push_notification
+                    status: sent
+                    status_reason: null
+                    send_at: 2027-01-05T09:00:00.000Z
+                    stream_key: null
+                    request:
+                      title: Standup in 5 minutes
+                      redirection: shortcuts://run-shortcut?name=Standup
+                    result:
+                      http_status: 200
+                      success: true
+                      notification_id: Xk3pQ8mV2nR7tL9wB4yZ
+                      devices_notified: 2
+                      users_notified: 1
+                    created_at: 2027-01-05T08:55:00.000Z
+                    finished_at: 2027-01-05T09:00:01.000Z
+              schema:
+                $ref: '#/components/schemas/NotFoundError'
+          description: "Already sent, failed, or being sent"
+          headers:
+            RateLimit:
+              description: Current request quotas using IETF draft-8 structured fields.
+                Each named policy includes r (remaining requests) and t (seconds until
+                reset). Multiple policies may apply.
+              example: "\"public-api-ip:scheduled\"; r=599; t=60, \"account:scheduled\"\
+                ; r=119; t=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
+            RateLimit-Policy:
+              description: "Each named policy includes q (request quota) and w (window\
+                \ in seconds). Listing, reading, and cancelling scheduled sends have\
+                \ an IP limit of 600 requests and share an account limit of 120 requests\
+                \ per 60 seconds. These requests do not count toward the Push Notification\
+                \ or Live Activity limits."
+              example: "\"public-api-ip:scheduled\"; q=600; w=60, \"account:scheduled\"\
+                ; q=120; w=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
+        "429":
+          content:
+            application/json:
+              examples:
+                rate_limited:
+                  value:
+                    error: Rate limit exceeded
+                    message: "Too many requests, please try again later."
+              schema:
+                $ref: '#/components/schemas/RateLimitError'
+          description: Rate limit exceeded
+          headers:
+            RateLimit:
+              description: Current request quotas using IETF draft-8 structured fields.
+                Each named policy includes r (remaining requests) and t (seconds until
+                reset). Multiple policies may apply.
+              example: "\"public-api-ip:scheduled\"; r=599; t=60, \"account:scheduled\"\
+                ; r=119; t=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
+            RateLimit-Policy:
+              description: "Each named policy includes q (request quota) and w (window\
+                \ in seconds). Listing, reading, and cancelling scheduled sends have\
+                \ an IP limit of 600 requests and share an account limit of 120 requests\
+                \ per 60 seconds. These requests do not count toward the Push Notification\
+                \ or Live Activity limits."
+              example: "\"public-api-ip:scheduled\"; q=600; w=60, \"account:scheduled\"\
+                ; q=120; w=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
+      summary: Cancel a scheduled send
+      tags:
+      - Scheduling
+      x-codeSamples:
+      - lang: bash
+        label: cURL
+        source: |-
+          curl -X DELETE "https://activitysmith.com/api/scheduled/sch_4f2a9c1e7b3d5a8e6c0f1b2d" \
+            -H "Authorization: Bearer $ACTIVITYSMITH_API_KEY"
+    get:
+      description: "Returns one scheduled send with its status. After it goes out,\
+        \ it also has the result: the `notification_id` or `activity_id` it created,\
+        \ or why it failed."
+      operationId: getScheduledSend
+      parameters:
+      - description: The `schedule_id` returned when it was scheduled.
+        explode: false
+        in: path
+        name: schedule_id
+        required: true
+        schema:
+          minLength: 1
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                sent:
+                  value:
+                    schedule_id: sch_4f2a9c1e7b3d5a8e6c0f1b2d
+                    kind: push_notification
+                    status: sent
+                    status_reason: null
+                    send_at: 2027-01-05T09:00:00.000Z
+                    stream_key: null
+                    request:
+                      title: Standup in 5 minutes
+                      redirection: shortcuts://run-shortcut?name=Standup
+                    result:
+                      http_status: 200
+                      success: true
+                      notification_id: Xk3pQ8mV2nR7tL9wB4yZ
+                      devices_notified: 2
+                      users_notified: 1
+                    created_at: 2027-01-05T08:55:00.000Z
+                    finished_at: 2027-01-05T09:00:01.000Z
+                    server_time: 2027-01-05T09:01:00.000Z
+              schema:
+                $ref: '#/components/schemas/ScheduledSendDetailResponse'
+          description: The scheduled send
+          headers:
+            RateLimit:
+              description: Current request quotas using IETF draft-8 structured fields.
+                Each named policy includes r (remaining requests) and t (seconds until
+                reset). Multiple policies may apply.
+              example: "\"public-api-ip:scheduled\"; r=599; t=60, \"account:scheduled\"\
+                ; r=119; t=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
+            RateLimit-Policy:
+              description: "Each named policy includes q (request quota) and w (window\
+                \ in seconds). Listing, reading, and cancelling scheduled sends have\
+                \ an IP limit of 600 requests and share an account limit of 120 requests\
+                \ per 60 seconds. These requests do not count toward the Push Notification\
+                \ or Live Activity limits."
+              example: "\"public-api-ip:scheduled\"; q=600; w=60, \"account:scheduled\"\
+                ; q=120; w=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
+        "404":
+          content:
+            application/json:
+              examples:
+                not_found:
+                  value:
+                    error: Scheduled send not found
+                    code: scheduled_send_not_found
+                    message: No scheduled send sch_4f2a9c1e7b3d5a8e6c0f1b2d on this
+                      account.
+              schema:
+                $ref: '#/components/schemas/NotFoundError'
+          description: Scheduled send not found
+          headers:
+            RateLimit:
+              description: Current request quotas using IETF draft-8 structured fields.
+                Each named policy includes r (remaining requests) and t (seconds until
+                reset). Multiple policies may apply.
+              example: "\"public-api-ip:scheduled\"; r=599; t=60, \"account:scheduled\"\
+                ; r=119; t=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
+            RateLimit-Policy:
+              description: "Each named policy includes q (request quota) and w (window\
+                \ in seconds). Listing, reading, and cancelling scheduled sends have\
+                \ an IP limit of 600 requests and share an account limit of 120 requests\
+                \ per 60 seconds. These requests do not count toward the Push Notification\
+                \ or Live Activity limits."
+              example: "\"public-api-ip:scheduled\"; q=600; w=60, \"account:scheduled\"\
+                ; q=120; w=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
+        "429":
+          content:
+            application/json:
+              examples:
+                rate_limited:
+                  value:
+                    error: Rate limit exceeded
+                    message: "Too many requests, please try again later."
+              schema:
+                $ref: '#/components/schemas/RateLimitError'
+          description: Rate limit exceeded
+          headers:
+            RateLimit:
+              description: Current request quotas using IETF draft-8 structured fields.
+                Each named policy includes r (remaining requests) and t (seconds until
+                reset). Multiple policies may apply.
+              example: "\"public-api-ip:scheduled\"; r=599; t=60, \"account:scheduled\"\
+                ; r=119; t=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
+            RateLimit-Policy:
+              description: "Each named policy includes q (request quota) and w (window\
+                \ in seconds). Listing, reading, and cancelling scheduled sends have\
+                \ an IP limit of 600 requests and share an account limit of 120 requests\
+                \ per 60 seconds. These requests do not count toward the Push Notification\
+                \ or Live Activity limits."
+              example: "\"public-api-ip:scheduled\"; q=600; w=60, \"account:scheduled\"\
+                ; q=120; w=60"
+              explode: false
+              schema:
+                type: string
+              style: simple
+      summary: Get a scheduled send
+      tags:
+      - Scheduling
+      x-codeSamples:
+      - lang: bash
+        label: cURL
+        source: |-
+          curl "https://activitysmith.com/api/scheduled/sch_4f2a9c1e7b3d5a8e6c0f1b2d" \
+            -H "Authorization: Bearer $ACTIVITYSMITH_API_KEY"
   /metrics/{key}:
     put:
       description: "Creates a metric for widgets, or updates the fields sent for an\
@@ -4410,8 +5179,9 @@ components:
           - gray
           type: string
         step_colors:
-          description: "Optional. Colors for completed steps. When used with segmented_progress,\
-            \ the array length should match current_step."
+          description: "Optional. Colors for completed steps. With segmented_progress,\
+            \ send at least current_step colors and at most number_of_steps. Only\
+            \ the first current_step colors are shown."
           items:
             enum:
             - lime
@@ -4606,8 +5376,9 @@ components:
           - gray
           type: string
         step_colors:
-          description: "Optional. Colors for completed steps. When used with segmented_progress,\
-            \ the array length should match current_step."
+          description: "Optional. Colors for completed steps. With segmented_progress,\
+            \ send at least current_step colors and at most number_of_steps. Only\
+            \ the first current_step colors are shown."
           items:
             enum:
             - lime
@@ -4784,8 +5555,9 @@ components:
           - gray
           type: string
         step_colors:
-          description: "Optional. Colors for completed steps. When used with segmented_progress,\
-            \ the array length should match current_step."
+          description: "Optional. Colors for completed steps. With segmented_progress,\
+            \ send at least current_step colors and at most number_of_steps. Only\
+            \ the first current_step colors are shown."
           items:
             enum:
             - lime
@@ -4970,8 +5742,9 @@ components:
           - gray
           type: string
         step_colors:
-          description: "Optional. Colors for completed steps. When used with segmented_progress,\
-            \ the array length should match current_step."
+          description: "Optional. Colors for completed steps. With segmented_progress,\
+            \ send at least current_step colors and at most number_of_steps. Only\
+            \ the first current_step colors are shown."
           items:
             enum:
             - lime
@@ -5368,6 +6141,7 @@ components:
           key: Metadata_value
         sound: sound
         icon: https://openapi-generator.tech
+        send_at: 2027-01-05T09:00:00Z
         media: https://openapi-generator.tech
         title: title
         message: message
@@ -5382,6 +6156,7 @@ components:
         interruption_level: passive
         payload: "{}"
         subtitle: subtitle
+        send_in_seconds: 300
         redirection: https://openapi-generator.tech
         actions:
         - method: POST
@@ -5480,6 +6255,21 @@ components:
             pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$"
             type: string
           type: array
+        send_at:
+          description: "Send the Push Notification at this time instead of now, up\
+            \ to 30 days ahead. Use ISO 8601 with a time zone, such as `2027-01-05T09:00:00Z`.\
+            \ The response is then `202` with a `schedule_id`. Send `send_at` or `send_in_seconds`,\
+            \ not both."
+          example: 2027-01-05T09:00:00Z
+          format: date-time
+        send_in_seconds:
+          description: "Send the Push Notification after this many seconds instead\
+            \ of now, up to 30 days. It counts from when ActivitySmith gets the request,\
+            \ so your own clock does not matter. The response is then `202` with a\
+            \ `schedule_id`."
+          example: 300
+          maximum: 2592000
+          minimum: 1
       required:
       - title
     PushNotificationResponse:
@@ -5998,6 +6788,8 @@ components:
           type: open_url
           body: "{}"
           url: https://openapi-generator.tech
+        send_at: 2027-01-05T09:00:00Z
+        send_in_seconds: 300
         relevance_score: 36.160767492519106
         target:
           channels:
@@ -6064,6 +6856,22 @@ components:
           maximum: 100
           minimum: 0
           type: number
+        send_at:
+          description: "Apply this update at this time instead of now, up to 30 days\
+            \ ahead. Use ISO 8601 with a time zone, such as `2027-01-05T09:00:00Z`.\
+            \ The response is then `202` with a `schedule_id`. Send `send_at` or `send_in_seconds`,\
+            \ not both."
+          example: 2027-01-05T09:00:00Z
+          format: date-time
+          type: string
+        send_in_seconds:
+          description: "Apply this update after this many seconds instead of now,\
+            \ up to 30 days. It counts from when ActivitySmith gets the request, so\
+            \ your own clock does not matter. The response is then `202` with a `schedule_id`."
+          example: 300
+          maximum: 2592000
+          minimum: 1
+          type: integer
       required:
       - content_state
     LiveActivityStreamPutResponse:
@@ -6096,6 +6904,8 @@ components:
         success:
           type: boolean
         operation:
+          description: "`paused` means the stream is paused: the update shows nothing,\
+            \ and resuming the stream shows the newest one."
           enum:
           - started
           - updated
@@ -6228,6 +7038,8 @@ components:
           type: open_url
           body: "{}"
           url: https://openapi-generator.tech
+        send_at: 2027-01-05T09:00:00Z
+        send_in_seconds: 300
         tags:
         - tags
         - tags
@@ -6270,6 +7082,22 @@ components:
           maxLength: 50
           minLength: 1
           type: string
+        send_at:
+          description: "End the stream at this time instead of now, up to 30 days\
+            \ ahead. Use ISO 8601 with a time zone, such as `2027-01-05T09:00:00Z`.\
+            \ The response is then `202` with a `schedule_id`. Send `send_at` or `send_in_seconds`,\
+            \ not both."
+          example: 2027-01-05T09:00:00Z
+          format: date-time
+          type: string
+        send_in_seconds:
+          description: "End the stream after this many seconds instead of now, up\
+            \ to 30 days. It counts from when ActivitySmith gets the request, so your\
+            \ own clock does not matter. The response is then `202` with a `schedule_id`."
+          example: 300
+          maximum: 2592000
+          minimum: 1
+          type: integer
     LiveActivityStreamDeleteResponse:
       additionalProperties: false
       description: Returned after a managed stream is ended and removed.
@@ -6338,6 +7166,397 @@ components:
       - stream_key
       - success
       - timestamp
+    ScheduledSend:
+      description: A Push Notification or Live Activity update that you scheduled
+        with `send_at` or `send_in_seconds`.
+      example:
+        result: "{}"
+        request: "{}"
+        finished_at: 2000-01-23T04:56:07.000+00:00
+        kind: push_notification
+        send_at: 2000-01-23T04:56:07.000+00:00
+        created_at: 2000-01-23T04:56:07.000+00:00
+        status_reason: status_reason
+        schedule_id: schedule_id
+        stream_key: stream_key
+        status: scheduled
+      properties:
+        schedule_id:
+          description: ID of the scheduled send. Use it to read or cancel this send.
+          type: string
+        kind:
+          description: "What it sends: a Push Notification, a Live Activity stream\
+            \ update (`PUT /live-activity/stream/{stream_key}`), or a stream end (`DELETE\
+            \ /live-activity/stream/{stream_key}`)."
+          enum:
+          - push_notification
+          - live_activity_stream_set
+          - live_activity_stream_end
+          type: string
+        status:
+          description: "`scheduled`: waiting for its send time. `sending`: being sent\
+            \ now. `sent`: went through. `failed`: did not go through. `cancelled`:\
+            \ stopped before it went out."
+          enum:
+          - scheduled
+          - sending
+          - sent
+          - failed
+          - cancelled
+          type: string
+        status_reason:
+          description: "Why it failed or was cancelled, such as `cancelled_by_request`,\
+            \ `api_key_deleted`, or the `code` the send returned. Null otherwise."
+          nullable: true
+          type: string
+        send_at:
+          description: The send time. It goes out within a few seconds of it.
+          format: date-time
+          type: string
+        stream_key:
+          description: "The Live Activity stream key, or null for Push Notifications."
+          nullable: true
+          type: string
+        request:
+          additionalProperties: false
+          description: "The request body it will send, without `send_at` and `send_in_seconds`."
+          type: object
+        result:
+          additionalProperties: false
+          description: "Null until it goes out. Then it holds `http_status` and the\
+            \ main fields of the send response, such as `notification_id`, `activity_id`,\
+            \ `devices_notified`, `code`, and `message`."
+          nullable: true
+          type: object
+        created_at:
+          format: date-time
+          type: string
+        finished_at:
+          description: "When it was sent, failed, or was cancelled."
+          format: date-time
+          nullable: true
+          type: string
+      required:
+      - created_at
+      - finished_at
+      - kind
+      - request
+      - result
+      - schedule_id
+      - send_at
+      - status
+      - status_reason
+      - stream_key
+    ScheduledSendAcceptedResponse:
+      description: Returned with `202` when the request has `send_at` or `send_in_seconds`.
+        Nothing is sent yet.
+      example:
+        request: "{}"
+        finished_at: 2000-01-23T04:56:07.000+00:00
+        scheduled: true
+        kind: push_notification
+        send_at: 2000-01-23T04:56:07.000+00:00
+        created_at: 2000-01-23T04:56:07.000+00:00
+        message: message
+        stream_key: stream_key
+        result: "{}"
+        success: true
+        status_reason: status_reason
+        schedule_id: schedule_id
+        status: scheduled
+      properties:
+        success:
+          type: boolean
+        scheduled:
+          description: Always true. ActivitySmith stored the request and sends it
+            at `send_at`.
+          type: boolean
+        schedule_id:
+          description: ID of the scheduled send. Use it to read or cancel this send.
+          type: string
+        kind:
+          description: "What it sends: a Push Notification, a Live Activity stream\
+            \ update (`PUT /live-activity/stream/{stream_key}`), or a stream end (`DELETE\
+            \ /live-activity/stream/{stream_key}`)."
+          enum:
+          - push_notification
+          - live_activity_stream_set
+          - live_activity_stream_end
+          type: string
+        status:
+          description: "`scheduled`: waiting for its send time. `sending`: being sent\
+            \ now. `sent`: went through. `failed`: did not go through. `cancelled`:\
+            \ stopped before it went out."
+          enum:
+          - scheduled
+          - sending
+          - sent
+          - failed
+          - cancelled
+          type: string
+        status_reason:
+          description: "Why it failed or was cancelled, such as `cancelled_by_request`,\
+            \ `api_key_deleted`, or the `code` the send returned. Null otherwise."
+          nullable: true
+          type: string
+        send_at:
+          description: The send time. It goes out within a few seconds of it.
+          format: date-time
+          type: string
+        stream_key:
+          description: "The Live Activity stream key, or null for Push Notifications."
+          nullable: true
+          type: string
+        request:
+          additionalProperties: false
+          description: "The request body it will send, without `send_at` and `send_in_seconds`."
+          type: object
+        result:
+          additionalProperties: false
+          description: "Null until it goes out. Then it holds `http_status` and the\
+            \ main fields of the send response, such as `notification_id`, `activity_id`,\
+            \ `devices_notified`, `code`, and `message`."
+          nullable: true
+          type: object
+        created_at:
+          format: date-time
+          type: string
+        finished_at:
+          description: "When it was sent, failed, or was cancelled."
+          format: date-time
+          nullable: true
+          type: string
+        message:
+          type: string
+      required:
+      - created_at
+      - finished_at
+      - kind
+      - message
+      - request
+      - result
+      - schedule_id
+      - scheduled
+      - send_at
+      - status
+      - status_reason
+      - stream_key
+      - success
+    ScheduledSendListResponse:
+      example:
+        server_time: 2000-01-23T04:56:07.000+00:00
+        scheduled:
+        - result: "{}"
+          request: "{}"
+          finished_at: 2000-01-23T04:56:07.000+00:00
+          kind: push_notification
+          send_at: 2000-01-23T04:56:07.000+00:00
+          created_at: 2000-01-23T04:56:07.000+00:00
+          status_reason: status_reason
+          schedule_id: schedule_id
+          stream_key: stream_key
+          status: scheduled
+        - result: "{}"
+          request: "{}"
+          finished_at: 2000-01-23T04:56:07.000+00:00
+          kind: push_notification
+          send_at: 2000-01-23T04:56:07.000+00:00
+          created_at: 2000-01-23T04:56:07.000+00:00
+          status_reason: status_reason
+          schedule_id: schedule_id
+          stream_key: stream_key
+          status: scheduled
+        meta:
+          total: 0
+          offset: 1
+          limit: 6
+          has_more: true
+          next_offset: 5
+      properties:
+        scheduled:
+          items:
+            $ref: '#/components/schemas/ScheduledSend'
+          type: array
+        meta:
+          $ref: '#/components/schemas/ScheduledSendListResponse_meta'
+        server_time:
+          description: The server's clock. Compare it with `send_at` to see how long
+            is left.
+          format: date-time
+          type: string
+      required:
+      - meta
+      - scheduled
+      - server_time
+    ScheduledSendDetailResponse:
+      example:
+        result: "{}"
+        request: "{}"
+        server_time: 2000-01-23T04:56:07.000+00:00
+        finished_at: 2000-01-23T04:56:07.000+00:00
+        kind: push_notification
+        send_at: 2000-01-23T04:56:07.000+00:00
+        created_at: 2000-01-23T04:56:07.000+00:00
+        status_reason: status_reason
+        schedule_id: schedule_id
+        stream_key: stream_key
+        status: scheduled
+      properties:
+        schedule_id:
+          description: ID of the scheduled send. Use it to read or cancel this send.
+          type: string
+        kind:
+          description: "What it sends: a Push Notification, a Live Activity stream\
+            \ update (`PUT /live-activity/stream/{stream_key}`), or a stream end (`DELETE\
+            \ /live-activity/stream/{stream_key}`)."
+          enum:
+          - push_notification
+          - live_activity_stream_set
+          - live_activity_stream_end
+          type: string
+        status:
+          description: "`scheduled`: waiting for its send time. `sending`: being sent\
+            \ now. `sent`: went through. `failed`: did not go through. `cancelled`:\
+            \ stopped before it went out."
+          enum:
+          - scheduled
+          - sending
+          - sent
+          - failed
+          - cancelled
+          type: string
+        status_reason:
+          description: "Why it failed or was cancelled, such as `cancelled_by_request`,\
+            \ `api_key_deleted`, or the `code` the send returned. Null otherwise."
+          nullable: true
+          type: string
+        send_at:
+          description: The send time. It goes out within a few seconds of it.
+          format: date-time
+          type: string
+        stream_key:
+          description: "The Live Activity stream key, or null for Push Notifications."
+          nullable: true
+          type: string
+        request:
+          additionalProperties: false
+          description: "The request body it will send, without `send_at` and `send_in_seconds`."
+          type: object
+        result:
+          additionalProperties: false
+          description: "Null until it goes out. Then it holds `http_status` and the\
+            \ main fields of the send response, such as `notification_id`, `activity_id`,\
+            \ `devices_notified`, `code`, and `message`."
+          nullable: true
+          type: object
+        created_at:
+          format: date-time
+          type: string
+        finished_at:
+          description: "When it was sent, failed, or was cancelled."
+          format: date-time
+          nullable: true
+          type: string
+        server_time:
+          description: The server's clock. Compare it with `send_at` to see how long
+            is left.
+          format: date-time
+          type: string
+      required:
+      - created_at
+      - finished_at
+      - kind
+      - request
+      - result
+      - schedule_id
+      - send_at
+      - server_time
+      - status
+      - status_reason
+      - stream_key
+    ScheduledSendCancelResponse:
+      example:
+        result: "{}"
+        request: "{}"
+        finished_at: 2000-01-23T04:56:07.000+00:00
+        success: true
+        kind: push_notification
+        send_at: 2000-01-23T04:56:07.000+00:00
+        created_at: 2000-01-23T04:56:07.000+00:00
+        status_reason: status_reason
+        schedule_id: schedule_id
+        stream_key: stream_key
+        status: scheduled
+      properties:
+        success:
+          type: boolean
+        schedule_id:
+          description: ID of the scheduled send. Use it to read or cancel this send.
+          type: string
+        kind:
+          description: "What it sends: a Push Notification, a Live Activity stream\
+            \ update (`PUT /live-activity/stream/{stream_key}`), or a stream end (`DELETE\
+            \ /live-activity/stream/{stream_key}`)."
+          enum:
+          - push_notification
+          - live_activity_stream_set
+          - live_activity_stream_end
+          type: string
+        status:
+          description: "`scheduled`: waiting for its send time. `sending`: being sent\
+            \ now. `sent`: went through. `failed`: did not go through. `cancelled`:\
+            \ stopped before it went out."
+          enum:
+          - scheduled
+          - sending
+          - sent
+          - failed
+          - cancelled
+          type: string
+        status_reason:
+          description: "Why it failed or was cancelled, such as `cancelled_by_request`,\
+            \ `api_key_deleted`, or the `code` the send returned. Null otherwise."
+          nullable: true
+          type: string
+        send_at:
+          description: The send time. It goes out within a few seconds of it.
+          format: date-time
+          type: string
+        stream_key:
+          description: "The Live Activity stream key, or null for Push Notifications."
+          nullable: true
+          type: string
+        request:
+          additionalProperties: false
+          description: "The request body it will send, without `send_at` and `send_in_seconds`."
+          type: object
+        result:
+          additionalProperties: false
+          description: "Null until it goes out. Then it holds `http_status` and the\
+            \ main fields of the send response, such as `notification_id`, `activity_id`,\
+            \ `devices_notified`, `code`, and `message`."
+          nullable: true
+          type: object
+        created_at:
+          format: date-time
+          type: string
+        finished_at:
+          description: "When it was sent, failed, or was cancelled."
+          format: date-time
+          nullable: true
+          type: string
+      required:
+      - created_at
+      - finished_at
+      - kind
+      - request
+      - result
+      - schedule_id
+      - send_at
+      - status
+      - status_reason
+      - stream_key
+      - success
     MetricValueUpdateRequest:
       additionalProperties: false
       description: Latest metric value to display in widgets.
@@ -6577,7 +7796,12 @@ components:
           description: "Machine-readable reason. no_paired_devices: the account has\
             \ no active paired iOS devices; pair an iPhone with the ActivitySmith\
             \ app. no_recipients_found: devices are paired, but none matched the targeted\
-            \ channels. Treat unknown values as a generic no-delivery error."
+            \ channels. live_activity_token_missing: Live Activity requests only;\
+            \ a device is paired, but it can't start Live Activities until the ActivitySmith\
+            \ app is opened on it. scheduled_send_limit_reached: the request has `send_at`\
+            \ or `send_in_seconds`, but the account already has 500 scheduled sends\
+            \ waiting; cancel some or wait. Treat unknown values as a generic no-delivery\
+            \ error."
           type: string
         message:
           type: string
@@ -7064,6 +8288,33 @@ components:
       - format: double
         type: number
       - type: boolean
+    ScheduledSendListResponse_meta:
+      example:
+        total: 0
+        offset: 1
+        limit: 6
+        has_more: true
+        next_offset: 5
+      properties:
+        total:
+          description: Scheduled sends matching the filters.
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer
+        has_more:
+          type: boolean
+        next_offset:
+          description: "Offset for the next page, or null on the last page."
+          nullable: true
+          type: integer
+      required:
+      - has_more
+      - limit
+      - next_offset
+      - offset
+      - total
     MetricValueUpdateRequest_value:
       oneOf:
       - type: number

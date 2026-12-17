@@ -59,6 +59,8 @@ type APIClient struct {
 	MetricsAPI *MetricsAPIService
 
 	PushNotificationsAPI *PushNotificationsAPIService
+
+	SchedulingAPI *SchedulingAPIService
 }
 
 type service struct {
@@ -82,6 +84,7 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	c.LiveActivitiesAPI = (*LiveActivitiesAPIService)(&c.common)
 	c.MetricsAPI = (*MetricsAPIService)(&c.common)
 	c.PushNotificationsAPI = (*PushNotificationsAPIService)(&c.common)
+	c.SchedulingAPI = (*SchedulingAPIService)(&c.common)
 
 	return c
 }
