@@ -18,6 +18,8 @@ Name | Type | Description | Notes
 **Sound** | Pointer to **string** | Optional sound for this Push Notification. Omit it to play the Push Notifications sound picked on the device. Passive Push Notifications play no sound. Sounds bundled with the ActivitySmith app: &#x60;arrive&#x60;, &#x60;bell&#x60;, &#x60;bells&#x60;, &#x60;bitflip&#x60;, &#x60;bloom&#x60;, &#x60;callout&#x60;, &#x60;chime&#x60;, &#x60;coin&#x60;, &#x60;corrupt&#x60;, &#x60;crest&#x60;, &#x60;cue&#x60;, &#x60;ding&#x60;, &#x60;drop&#x60;, &#x60;ember&#x60;, &#x60;emblem&#x60;, &#x60;flourish&#x60;, &#x60;glimmer&#x60;, &#x60;glint&#x60;, &#x60;glitch&#x60;, &#x60;lantern&#x60;, &#x60;nightfall&#x60;, &#x60;nudge&#x60;, &#x60;pixel&#x60;, &#x60;pop&#x60;, &#x60;signal&#x60;, &#x60;streak&#x60;, &#x60;tally&#x60;, &#x60;wand&#x60;, &#x60;whoosh&#x60;, &#x60;zip&#x60;. Use &#x60;default&#x60; for the sound picked on the device, or &#x60;none&#x60; for no sound. | [optional] 
 **Target** | Pointer to [**ChannelTarget**](ChannelTarget.md) |  | [optional] 
 **Tags** | Pointer to **[]string** | Optional tags to organize and filter notification history. | [optional] 
+**SendAt** | Pointer to **time.Time** | Send the Push Notification later, at this time: ISO 8601 with a time zone, such as &#x60;2027-01-05T09:00:00Z&#x60;, up to 30 days ahead. The response is then &#x60;202&#x60; with a &#x60;schedule_id&#x60;, and nothing happens until that time. Send &#x60;send_at&#x60; or &#x60;send_in_seconds&#x60;, not both. | [optional] 
+**SendInSeconds** | Pointer to **int32** | Send the Push Notification later, after this many seconds, up to 30 days. Use it when you do not know the current time. The response is then &#x60;202&#x60; with a &#x60;schedule_id&#x60;, and nothing happens until that time. | [optional] 
 
 ## Methods
 
@@ -382,6 +384,56 @@ SetTags sets Tags field to given value.
 `func (o *PushNotificationRequest) HasTags() bool`
 
 HasTags returns a boolean if a field has been set.
+
+### GetSendAt
+
+`func (o *PushNotificationRequest) GetSendAt() time.Time`
+
+GetSendAt returns the SendAt field if non-nil, zero value otherwise.
+
+### GetSendAtOk
+
+`func (o *PushNotificationRequest) GetSendAtOk() (*time.Time, bool)`
+
+GetSendAtOk returns a tuple with the SendAt field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetSendAt
+
+`func (o *PushNotificationRequest) SetSendAt(v time.Time)`
+
+SetSendAt sets SendAt field to given value.
+
+### HasSendAt
+
+`func (o *PushNotificationRequest) HasSendAt() bool`
+
+HasSendAt returns a boolean if a field has been set.
+
+### GetSendInSeconds
+
+`func (o *PushNotificationRequest) GetSendInSeconds() int32`
+
+GetSendInSeconds returns the SendInSeconds field if non-nil, zero value otherwise.
+
+### GetSendInSecondsOk
+
+`func (o *PushNotificationRequest) GetSendInSecondsOk() (*int32, bool)`
+
+GetSendInSecondsOk returns a tuple with the SendInSeconds field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetSendInSeconds
+
+`func (o *PushNotificationRequest) SetSendInSeconds(v int32)`
+
+SetSendInSeconds sets SendInSeconds field to given value.
+
+### HasSendInSeconds
+
+`func (o *PushNotificationRequest) HasSendInSeconds() bool`
+
+HasSendInSeconds returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

@@ -53,7 +53,7 @@ type ContentStateEnd struct {
 	Color *string `json:"color,omitempty"`
 	// Optional. Overrides color for the current step. Only applies to type=segmented_progress.
 	StepColor *string `json:"step_color,omitempty"`
-	// Optional. Colors for completed steps. When used with segmented_progress, the array length should match current_step.
+	// Optional. Colors for completed steps. With segmented_progress, send at least current_step colors and at most number_of_steps. Only the first current_step colors are shown.
 	StepColors []string `json:"step_colors,omitempty"`
 	// Optional. Minutes before the ended Live Activity is dismissed. Default 3. Set 0 for immediate dismissal. iOS will dismiss ended Live Activities after ~4 hours max.
 	AutoDismissMinutes *int32 `json:"auto_dismiss_minutes,omitempty"`
