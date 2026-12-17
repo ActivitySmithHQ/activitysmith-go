@@ -765,7 +765,7 @@ activitysmith.Metrics.Update("mrr", 12450)
 
 You can also create and edit metrics in the [web app](https://activitysmith.com/app/widgets).
 
-![Create widget metric](https://cdn.activitysmith.com/features/create-widget-metric.png)
+![Create widget metric](https://cdn.activitysmith.com/features/create-widget-metric-v2.png)
 
 ## App Icon Badge
 
