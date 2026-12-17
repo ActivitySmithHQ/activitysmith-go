@@ -1,3 +1,7 @@
+## 1.19.0
+
+Adds scheduling. Set `SendAt` or `SendInSeconds` and call `Notifications.Schedule`, `LiveActivities.ScheduleStream`, or `LiveActivities.ScheduleEndStream` to send it later, up to 30 days ahead. Use `Scheduled.List`, `Scheduled.Get`, and `Scheduled.Cancel` to check on a scheduled send or cancel it before it goes out.
+
 ## 1.18.0
 
 Adds `RelevanceScore` to Live Activity start, update, and stream requests, so the Live Activity with the highest score shows first in the Dynamic Island and on the Lock Screen.
