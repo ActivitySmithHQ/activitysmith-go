@@ -511,7 +511,8 @@ paths:
                       \ To send after a delay, use send_in_seconds."
               schema:
                 $ref: '#/components/schemas/BadRequestError'
-          description: Bad request (invalid payload or channel targeting input)
+          description: "Bad request (invalid payload, or invalid channel or user targeting\
+            \ input)"
           headers:
             RateLimit:
               description: Current request quotas using IETF draft-8 structured fields.
@@ -649,7 +650,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/NoRecipientsError'
           description: "No paired devices on the account, or no devices matched the\
-            \ effective channel target"
+            \ effective channel or user target"
           headers:
             RateLimit:
               description: Current request quotas using IETF draft-8 structured fields.
@@ -5876,10 +5877,19 @@ components:
           type: string
     ChannelTarget:
       additionalProperties: false
+      description: "Who gets the delivery. Send channels, or on a Push Notification\
+        \ send, users. Omit target to reach every device the API key allows."
       example:
         channels:
         - channels
         - channels
+        users:
+        - users
+        - users
+        - users
+        - users
+        - users
+      minProperties: 1
       properties:
         channels:
           description: "Channel slugs. When omitted, API key scope determines recipients."
@@ -5887,8 +5897,18 @@ components:
             type: string
           minItems: 1
           type: array
-      required:
-      - channels
+        users:
+          description: Emails of team members on the account. Only their devices get
+            the Push Notification. Supported only by POST /push-notification; every
+            other request returns 400. Cannot be combined with channels. An email
+            that belongs to no team member returns 400 with invalid_users. A channel-scoped
+            API key reaches a named team member only on devices in its assigned channels.
+          items:
+            format: email
+            type: string
+          maxItems: 100
+          minItems: 1
+          type: array
     PushNotificationActionType:
       enum:
       - open_url
@@ -5985,6 +6005,12 @@ components:
           channels:
           - channels
           - channels
+          users:
+          - users
+          - users
+          - users
+          - users
+          - users
       properties:
         badge:
           description: The count to show on the ActivitySmith app icon. Send 0 to
@@ -6149,6 +6175,12 @@ components:
           channels:
           - channels
           - channels
+          users:
+          - users
+          - users
+          - users
+          - users
+          - users
         tags:
         - tags
         - tags
@@ -6596,6 +6628,12 @@ components:
           channels:
           - channels
           - channels
+          users:
+          - users
+          - users
+          - users
+          - users
+          - users
         tags:
         - tags
         - tags
@@ -6795,6 +6833,12 @@ components:
           channels:
           - channels
           - channels
+          users:
+          - users
+          - users
+          - users
+          - users
+          - users
         tags:
         - tags
         - tags
