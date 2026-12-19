@@ -12,28 +12,25 @@ package generated
 
 import (
 	"encoding/json"
-	"bytes"
-	"fmt"
 )
 
 // checks if the ChannelTarget type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ChannelTarget{}
 
-// ChannelTarget struct for ChannelTarget
+// ChannelTarget Who gets the delivery. Send channels, or on a Push Notification send, users. Omit target to reach every device the API key allows.
 type ChannelTarget struct {
 	// Channel slugs. When omitted, API key scope determines recipients.
-	Channels []string `json:"channels"`
+	Channels []string `json:"channels,omitempty"`
+	// Emails of team members on the account. Only their devices get the Push Notification. Supported only by POST /push-notification; every other request returns 400. Cannot be combined with channels. An email that belongs to no team member returns 400 with invalid_users. A channel-scoped API key reaches a named team member only on devices in its assigned channels.
+	Users []string `json:"users,omitempty"`
 }
-
-type _ChannelTarget ChannelTarget
 
 // NewChannelTarget instantiates a new ChannelTarget object
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewChannelTarget(channels []string) *ChannelTarget {
+func NewChannelTarget() *ChannelTarget {
 	this := ChannelTarget{}
-	this.Channels = channels
 	return &this
 }
 
@@ -45,28 +42,68 @@ func NewChannelTargetWithDefaults() *ChannelTarget {
 	return &this
 }
 
-// GetChannels returns the Channels field value
+// GetChannels returns the Channels field value if set, zero value otherwise.
 func (o *ChannelTarget) GetChannels() []string {
-	if o == nil {
+	if o == nil || IsNil(o.Channels) {
 		var ret []string
 		return ret
 	}
-
 	return o.Channels
 }
 
-// GetChannelsOk returns a tuple with the Channels field value
+// GetChannelsOk returns a tuple with the Channels field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *ChannelTarget) GetChannelsOk() ([]string, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.Channels) {
 		return nil, false
 	}
 	return o.Channels, true
 }
 
-// SetChannels sets field value
+// HasChannels returns a boolean if a field has been set.
+func (o *ChannelTarget) HasChannels() bool {
+	if o != nil && !IsNil(o.Channels) {
+		return true
+	}
+
+	return false
+}
+
+// SetChannels gets a reference to the given []string and assigns it to the Channels field.
 func (o *ChannelTarget) SetChannels(v []string) {
 	o.Channels = v
+}
+
+// GetUsers returns the Users field value if set, zero value otherwise.
+func (o *ChannelTarget) GetUsers() []string {
+	if o == nil || IsNil(o.Users) {
+		var ret []string
+		return ret
+	}
+	return o.Users
+}
+
+// GetUsersOk returns a tuple with the Users field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ChannelTarget) GetUsersOk() ([]string, bool) {
+	if o == nil || IsNil(o.Users) {
+		return nil, false
+	}
+	return o.Users, true
+}
+
+// HasUsers returns a boolean if a field has been set.
+func (o *ChannelTarget) HasUsers() bool {
+	if o != nil && !IsNil(o.Users) {
+		return true
+	}
+
+	return false
+}
+
+// SetUsers gets a reference to the given []string and assigns it to the Users field.
+func (o *ChannelTarget) SetUsers(v []string) {
+	o.Users = v
 }
 
 func (o ChannelTarget) MarshalJSON() ([]byte, error) {
@@ -79,44 +116,13 @@ func (o ChannelTarget) MarshalJSON() ([]byte, error) {
 
 func (o ChannelTarget) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["channels"] = o.Channels
+	if !IsNil(o.Channels) {
+		toSerialize["channels"] = o.Channels
+	}
+	if !IsNil(o.Users) {
+		toSerialize["users"] = o.Users
+	}
 	return toSerialize, nil
-}
-
-func (o *ChannelTarget) UnmarshalJSON(data []byte) (err error) {
-	// This validates that all required properties are included in the JSON object
-	// by unmarshalling the object into a generic map with string keys and checking
-	// that every required field exists as a key in the generic map.
-	requiredProperties := []string{
-		"channels",
-	}
-
-	allProperties := make(map[string]interface{})
-
-	err = json.Unmarshal(data, &allProperties)
-
-	if err != nil {
-		return err;
-	}
-
-	for _, requiredProperty := range(requiredProperties) {
-		if _, exists := allProperties[requiredProperty]; !exists {
-			return fmt.Errorf("no value given for required property %v", requiredProperty)
-		}
-	}
-
-	varChannelTarget := _ChannelTarget{}
-
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	err = decoder.Decode(&varChannelTarget)
-
-	if err != nil {
-		return err
-	}
-
-	*o = ChannelTarget(varChannelTarget)
-
-	return err
 }
 
 type NullableChannelTarget struct {
