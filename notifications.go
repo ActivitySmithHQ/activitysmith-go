@@ -179,8 +179,13 @@ func validatePushNotificationRequest(request generated.PushNotificationRequest) 
 		return fmt.Errorf("activitysmith: interruption_level must be passive, active, or time-sensitive")
 	}
 
-	if request.Target != nil && len(request.Target.Channels) > 0 && len(request.Target.Users) > 0 {
-		return ErrPushNotificationUsersChannelsConflict
+	if request.Target != nil && request.Target.Users != nil {
+		if len(request.Target.Users) == 0 {
+			return ErrPushNotificationUsersEmpty
+		}
+		if len(request.Target.Channels) > 0 {
+			return ErrPushNotificationUsersChannelsConflict
+		}
 	}
 
 	if request.Media == nil {

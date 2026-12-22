@@ -67,15 +67,45 @@ func TestNotificationsSendKeepsChannelsTarget(t *testing.T) {
 	assertTarget(t, (*requests)[0].Body, "channels", "devs", "ops")
 }
 
-func TestNotificationsSendOmitsTargetForEmptyUsers(t *testing.T) {
+func TestNotificationsSendOmitsTargetForNilUsers(t *testing.T) {
 	client, requests := newTeamMembersTestClient(t)
 
-	if _, err := client.Notifications.Send(PushNotificationInput{Title: "Deploy", Users: []string{}}); err != nil {
+	if _, err := client.Notifications.Send(PushNotificationInput{Title: "Deploy"}); err != nil {
 		t.Fatalf("Send returned error: %v", err)
 	}
 
 	if _, ok := decodeBody(t, (*requests)[0].Body)["target"]; ok {
 		t.Fatalf("expected no target, got %s", (*requests)[0].Body)
+	}
+}
+
+func TestNotificationsRejectEmptyUsers(t *testing.T) {
+	client, requests := newTeamMembersTestClient(t)
+
+	if _, err := client.Notifications.Send(PushNotificationInput{Title: "Deploy", Users: []string{}}); !errors.Is(err, ErrPushNotificationUsersEmpty) {
+		t.Fatalf("expected ErrPushNotificationUsersEmpty from Send, got %v", err)
+	}
+	if _, err := client.Notifications.Schedule(PushNotificationInput{Title: "Deploy", Users: []string{}, SendInSeconds: 60}); !errors.Is(err, ErrPushNotificationUsersEmpty) {
+		t.Fatalf("expected ErrPushNotificationUsersEmpty from Schedule, got %v", err)
+	}
+	if _, err := client.Notifications.Send(PushNotificationInput{Title: "Deploy", Users: []string{}, Channels: []string{"ops"}}); !errors.Is(err, ErrPushNotificationUsersEmpty) {
+		t.Fatalf("expected ErrPushNotificationUsersEmpty with Channels set, got %v", err)
+	}
+
+	request := generated.PushNotificationRequest{Title: "Deploy"}
+	request.SetTarget(generated.ChannelTarget{Users: []string{}})
+	if _, err := client.Notifications.Send(request); !errors.Is(err, ErrPushNotificationUsersEmpty) {
+		t.Fatalf("expected ErrPushNotificationUsersEmpty for generated request, got %v", err)
+	}
+
+	if _, err := client.Notifications.Send(PushNotificationInput{Title: "Deploy", Channels: []string{}}); err != nil {
+		t.Fatalf("expected empty Channels to keep sending to the whole account, got %v", err)
+	}
+	if len(*requests) != 1 {
+		t.Fatalf("expected only the empty Channels send to reach the API, got %d requests", len(*requests))
+	}
+	if _, ok := decodeBody(t, (*requests)[0].Body)["target"]; ok {
+		t.Fatalf("expected no target for empty Channels, got %s", (*requests)[0].Body)
 	}
 }
 

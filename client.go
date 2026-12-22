@@ -10,7 +10,8 @@ import (
 
 var ErrAPIKeyRequired = errors.New("activitysmith: apiKey is required")
 var ErrPushNotificationMediaActionsConflict = errors.New("activitysmith: media cannot be combined with actions")
-var ErrPushNotificationUsersChannelsConflict = errors.New("activitysmith: send either Users or Channels, not both")
+var ErrPushNotificationUsersChannelsConflict = errors.New("activitysmith: send either Channels or Users, not both")
+var ErrPushNotificationUsersEmpty = errors.New("activitysmith: Users must contain at least one email")
 
 const sdkHeaderName = "X-ActivitySmith-SDK"
 

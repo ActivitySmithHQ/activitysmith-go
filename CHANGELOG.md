@@ -1,6 +1,6 @@
 ## 1.20.0
 
-Adds team member targeting. Set `Users` on `PushNotificationInput` to the emails of team members on your account, and only their devices get the Push Notification. It works with `Send` and `Schedule`. `Users` cannot be combined with `Channels`.
+Adds team member targeting. Set `Users` on `PushNotificationInput` to the emails of team members on your account, and only their devices get the Push Notification. It works with `Send` and `Schedule`. `Users` cannot be combined with `Channels`, and an empty `Users` list returns an error instead of sending to the whole account.
 
 ## 1.19.0
 
