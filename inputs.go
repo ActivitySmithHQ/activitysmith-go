@@ -206,7 +206,11 @@ type PushNotificationInput struct {
 	Redirection       string
 	Actions           []PushNotificationAction
 	Channels          []string
-	Tags              []string
+	// Users sends the Push Notification only to these team members, by the email
+	// of their ActivitySmith account. Nil sends to the whole account; an empty
+	// non-nil list returns ErrPushNotificationUsersEmpty. Set Users or Channels, not both.
+	Users []string
+	Tags  []string
 	// Sound is a bundled sound id, "default", or "none". Empty plays the device's Push Notifications sound.
 	Sound string
 	// SendAt schedules the Push Notification for this time, up to 30 days ahead.
@@ -242,8 +246,17 @@ func (in PushNotificationInput) toGenerated() generated.PushNotificationRequest 
 	if len(in.Actions) > 0 {
 		req.SetActions(append([]generated.PushNotificationAction{}, in.Actions...))
 	}
-	if len(in.Channels) > 0 {
-		req.SetTarget(generated.ChannelTarget{Channels: append([]string{}, in.Channels...)})
+	if len(in.Channels) > 0 || in.Users != nil {
+		target := generated.ChannelTarget{}
+		if len(in.Channels) > 0 {
+			target.SetChannels(append([]string{}, in.Channels...))
+		}
+		if in.Users != nil {
+			// Keep an empty non-nil list so validation refuses it instead of
+			// sending to the whole account.
+			target.SetUsers(append([]string{}, in.Users...))
+		}
+		req.SetTarget(target)
 	}
 	if in.Tags != nil {
 		req.SetTags(append([]string{}, in.Tags...))
