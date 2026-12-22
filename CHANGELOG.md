@@ -1,3 +1,7 @@
+## 1.20.0
+
+Adds team member targeting. Set `Users` on `PushNotificationInput` to the emails of team members on your account, and only their devices get the Push Notification. It works with `Send` and `Schedule`. `Users` cannot be combined with `Channels`.
+
 ## 1.19.0
 
 Adds scheduling. Set `SendAt` or `SendInSeconds` and call `Notifications.Schedule`, `LiveActivities.ScheduleStream`, or `LiveActivities.ScheduleEndStream` to send it later, up to 30 days ahead. Use `Scheduled.List`, `Scheduled.Get`, and `Scheduled.Cancel` to check on a scheduled send or cancel it before it goes out.
