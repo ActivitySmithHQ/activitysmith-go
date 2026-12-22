@@ -958,6 +958,16 @@ activitysmith.LiveActivities.Stream(
 activitysmith.BadgeCount(3, "sales", "customer-success")
 ```
 
+To send a Push Notification only to named [team members](https://activitysmith.com/docs/team#send-to-one-team-member), use `Users` with the email each one signs in with. It works for Push Notifications only. Do not combine it with `Channels`.
+
+```go
+activitysmith.Notifications.Send(activitysmithsdk.PushNotificationInput{
+	Title:   "Northwind is yours",
+	Message: "Wants a demo for 25 people.",
+	Users:   []string{"maria@example.com"},
+})
+```
+
 ## Paired Devices
 
 List the iPhones and iPads paired to your account, for example to check that a device is paired before you send. Active devices come first:
